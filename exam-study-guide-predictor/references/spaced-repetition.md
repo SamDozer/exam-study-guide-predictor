@@ -53,6 +53,10 @@ python scripts/anki_import.py flashcards.csv --deck "Exams::Biochemistry::Dr Ahm
 
 It creates the deck if missing, skips cards already in the collection (duplicates by front), and reports added / skipped / failed. It uses only the Python standard library. If it can't reach AnkiConnect, fall back to Path A and tell the student why (Anki closed, add-on missing, or a firewall blocking `localhost:8765`).
 
+**Image cards and styling** (learned from the parasitology deck, `docs/examples/parasitology-practical/anki/`): for visual exams (spot-ID, practicals, drawings) put the specimen photo or diagram on the front (with any printed name removed), and the name, how to spot it, its look-alikes, a memory hook and the key facts on the back. Use one styled note type with light and dark CSS, and subdecks such as `01 Visual`, `02 Rules`, `03 Drawings`. Upload images with AnkiConnect `storeMediaFile` before adding the notes, or ship a ready `.apkg` that AnkiConnect `importPackage` loads in one step.
+
+**Exam in under 24 hours: emergency settings.** Anki's normal schedule shows a passed card again only tomorrow, which may be after the exam. Tell the student to set the deck options: New cards/day 999, Maximum reviews/day 9999, Learning steps `2m 15m 2h`, Relearning steps `5m 30m`, and order "as added". The morning before the exam, create a filtered deck with `deck:"<Course>*" (rated:2:1 OR rated:2:2)` to redo only yesterday's Again/Hard cards.
+
 **Exam-date tip.** Anki's normal schedule can push a review past the exam date. If the exam is within about two weeks, tell the student to raise *New cards/day* so every card is introduced at least 3 days before the exam, and to use *Custom Study → Review ahead* in the last days.
 
 ## 5. Path C — the companion Anki skill
