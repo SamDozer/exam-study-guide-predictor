@@ -17,6 +17,16 @@
   <br><em>A real guide made by the skill for an Environmental Biotechnology practical exam. <a href="https://samdozer.github.io/exam-study-guide-predictor/examples/environmental-biotechnology/">Open the full example →</a></em>
 </p>
 
+## Example: a practical exam with a hand-drawing studio and a 131-card Anki deck
+
+**[Open the parasitology practical guide →](https://samdozer.github.io/exam-study-guide-predictor/examples/parasitology-practical/)** (Labs 1–8: 51 specimens, 6 exam drawings). It comes with a ready [Anki deck](https://samdozer.github.io/exam-study-guide-predictor/examples/parasitology-practical/anki/Parasitology_Practical_Labs1-8.apkg): 131 cards with specimen photos, rules and masked drawings.
+
+| Drawing studio: recall masked labels, then draw step by step | Specimen atlas: photo, how to spot it, look-alikes, memory hook |
+|---|---|
+| [![The drawing studio: the professor's Giardia diagram with numbered label masks on the left, a step-by-step hand-drawing guide on the right](docs/images/para-drawing-studio.jpg)](https://samdozer.github.io/exam-study-guide-predictor/examples/parasitology-practical/#drawings) | [![Specimen atlas cards for three Trypanosoma species with spot-ID tips](docs/images/para-atlas.jpg)](https://samdozer.github.io/exam-study-guide-predictor/examples/parasitology-practical/#atlas) |
+
+When a student asks for help drawing, the skill now builds this studio (`assets/drawing-studio.html`, `references/drawing-tutorials.md`). On top of the original it adds a paper timer, a saved label self-check, and full sheet wording in every drawn label.
+
 ## Featured example: a full midterm guide with the real slides explained
 
 **[Open the BtBio 413 midterm guide →](https://samdozer.github.io/exam-study-guide-predictor/examples/btbio-413-midterm/)** (Infectious & Parasitic Diseases, Lectures 1–2). Built in one night from two lecture PDFs, two past midterms, five quizzes, class notes and a revision sheet, with an exam the next afternoon.

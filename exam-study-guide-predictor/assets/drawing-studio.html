@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>[TOPIC] Drawing Studio</title>
+<!--
+  exam-study-guide-predictor · hand-drawing studio (from the parasitology practical guide).
+  Use ONLY when the student asks for help drawing a diagram, or the exam has drawing questions.
+  Works on its own, or paste the <style>, the #drawings section and the <script> into a guide.
+  Fill IMGS (the professor's diagram images, from scripts/slide_images.py) and DRAWINGS.
+  Rules for every field: references/drawing-tutorials.md.
+-->
+<style>
+
+/* Stain-inspired fixed semantic palette (Dark-first + Light mode toggle)
+   giemsa (purple)  = Professor's explicit exam cues / recorded facts / drawings
+   eosin  (rose)    = HIGH exam priority / critical fixes / confirmed past exam
+   methylene (blue) = Must-know core rules & operating manual
+   iodine (amber)   = Traps, confused pairs & fixed source errors
+   ok / bad         = Quiz feedback only */
+:root{
+  --bg:#111017; --surface:#191723; --surface2:#221f2f; --sunk:#14121c;
+  --fg:#f1eef9; --muted:#a8a0bd; --line:#2f2a40;
+  --giemsa:#c79bf2; --giemsa-bg:rgba(155,97,227,.16); --giemsa-bd:#9b61e3;
+  --eosin:#ff7597; --eosin-bg:rgba(235,64,109,.15); --eosin-bd:#e6456f;
+  --methylene:#7cb7ff; --methylene-bg:rgba(66,144,245,.15); --methylene-bd:#448ef0;
+  --iodine:#f7bd5c; --iodine-bg:rgba(240,165,45,.15); --iodine-bd:#e09a26;
+  --extra:#9e98b0; --extra-bg:rgba(158,152,176,.12);
+  --ok:#5cd69a; --ok-bg:rgba(46,184,114,.16); --bad:#ff8078; --bad-bg:rgba(229,72,62,.17);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --f-display:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+  --f-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f8f6f2; --surface:#ffffff; --surface2:#f2eff7; --sunk:#ece8f2;
+  --fg:#1a1724; --muted:#5a5469; --line:#ded8e8;
+  --giemsa:#6a2ba6; --giemsa-bg:#f3ebfc; --giemsa-bd:#7f3dc0;
+  --eosin:#bf204a; --eosin-bg:#fdebf0; --eosin-bd:#d12c57;
+  --methylene:#1959a6; --methylene-bg:#e8f1fc; --methylene-bd:#246bc2;
+  --iodine:#945300; --iodine-bg:#fef3df; --iodine-bd:#cc7a08;
+  --extra:#645e73; --extra-bg:#efedf4;
+  --ok:#167545; --ok-bg:#e5f6ec; --bad:#b8251d; --bad-bg:#fdeae9;
+  --shadow:0 6px 20px rgba(25,18,45,.08);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.58;-webkit-font-smoothing:antialiased}
+code{overflow-wrap:anywhere;word-break:break-word}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+a{color:var(--methylene)}
+
+/* Sticky Top Navigation */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1160px;margin:0 auto;padding:9px 14px;display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.btn{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover,.btn:focus-visible{border-color:var(--giemsa-bd);color:var(--giemsa);outline:none}
+.btn.primary{background:var(--giemsa-bd);border-color:var(--giemsa-bd);color:#fff}
+.btn.primary:hover{filter:brightness(1.1);color:#fff}
+.btn.active{background:var(--eosin-bd);border-color:var(--eosin-bd);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:7px}
+h2{font-family:var(--f-display);font-size:clamp(22px,3vw,29px);margin:46px 0 8px;line-height:1.2;scroll-margin-top:76px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3{font-family:var(--f-display);font-size:19.5px;margin:28px 0 8px;scroll-margin-top:76px}
+h4{font-size:13.5px;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* Semantic Tags & Callout Boxes */
+.tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:5px;max-width:100%;white-space:normal;line-height:1.35}
+.t-key{background:var(--giemsa-bg);color:var(--giemsa);border:1px solid color-mix(in srgb,var(--giemsa-bd) 40%,transparent)}
+.t-hot{background:var(--eosin-bg);color:var(--eosin);border:1px solid color-mix(in srgb,var(--eosin-bd) 40%,transparent)}
+.t-must{background:var(--methylene-bg);color:var(--methylene);border:1px solid color-mix(in srgb,var(--methylene-bd) 40%,transparent)}
+.t-trap{background:var(--iodine-bg);color:var(--iodine);border:1px solid color-mix(in srgb,var(--iodine-bd) 40%,transparent)}
+.t-extra{background:var(--extra-bg);color:var(--extra)}
+.t-out{border:1px dashed var(--muted);color:var(--muted)}
+.box{border-radius:11px;padding:13px 16px;margin:12px 0;border:1px solid var(--line)}
+.b-key{background:var(--giemsa-bg);border-left:4px solid var(--giemsa-bd)}
+.b-hot{background:var(--eosin-bg);border-left:4px solid var(--eosin-bd)}
+.b-must{background:var(--methylene-bg);border-left:4px solid var(--methylene-bd)}
+.b-trap{background:var(--iodine-bg);border-left:4px solid var(--iodine-bd)}
+.b-out{background:transparent;border:1.5px dashed var(--muted);color:var(--muted);font-size:14px}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.cue-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.src-tag{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.draw-shell{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0;box-shadow:var(--shadow)}
+.draw-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.draw-tab{border:1px solid var(--line);background:var(--sunk);color:var(--fg);border-radius:9px;padding:6px 11px;font-size:12.8px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.draw-tab:hover{border-color:var(--giemsa-bd)}
+.draw-tab.on{background:var(--giemsa-bd);border-color:var(--giemsa-bd);color:#fff}
+.draw-tab .dot{width:7px;height:7px;border-radius:50%;background:var(--eosin)}
+.draw-tab.on .dot{background:#fff}
+.draw-tabs.blind-tabs .draw-tab.on{background:var(--sunk);border-color:var(--line);color:var(--fg)}
+.draw-tabs.blind-tabs .draw-tab.on .dot{background:var(--eosin)}
+.draw-workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.draw-workspace{grid-template-columns:1fr}}
+.draw-pane{position:relative;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.tut-veil{position:absolute;inset:0;z-index:8;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(8px);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:88px 24px 24px;gap:10px}
+.tut-veil p{margin:0;color:var(--muted);max-width:34ch;font-size:13.8px}
+.draw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.draw-title{margin:0;font-family:var(--f-display);font-size:20px;font-style:italic;line-height:1.2}
+.draw-title.blind{filter:blur(7px);user-select:none;cursor:pointer}
+.draw-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.layer-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;align-items:center}
+.lyr-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600}
+.lyr-btn:hover{border-color:var(--giemsa-bd)}
+.lyr-btn.on{background:var(--giemsa-bd);border-color:var(--giemsa-bd);color:#fff}
+.lyr-btn.l1.on{background:#b02048;border-color:#b02048}
+.lyr-btn.l2.on{background:#1b62b8;border-color:#1b62b8}
+.lyr-btn.l3.on{background:#b36b09;border-color:#b36b09}
+.lyr-btn.rev.on{background:#1a7a48;border-color:#1a7a48}
+.occ-stage{position:relative;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid var(--line);line-height:0}
+.occ-stage img{width:100%;height:auto;display:block}
+.occ-box{position:absolute;border-radius:5px;border:2px solid #c79bf2;background:#2c1a4a;color:#fff;font-family:var(--f-mono);font-weight:700;font-size:clamp(10px,1.4vw,14px);display:flex;align-items:center;justify-content:center;padding:0;margin:0;line-height:1;cursor:pointer;transition:opacity .15s,transform .12s;z-index:3}
+.occ-box:hover{transform:scale(1.03);z-index:5}
+.occ-box.l1{background:#921a3a;border-color:#ff8ea8}
+.occ-box.l2{background:#164c8c;border-color:#7cb7ff}
+.occ-box.l3{background:#88520c;border-color:#f7bd5c}
+.occ-box.revealed{background:rgba(46,184,114,.14);border:1.5px dashed var(--ok);color:transparent}
+.occ-box.revealed:hover{background:rgba(46,184,114,.28)}
+.occ-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:6px;margin-top:10px}
+.occ-pill{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px;text-align:left;color:var(--fg)}
+.occ-pill:hover{border-color:var(--giemsa-bd)}
+.occ-pill .num{font-family:var(--f-mono);font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--giemsa-bg);color:var(--giemsa);flex:none}
+.occ-pill.masked .txt{color:var(--muted);font-style:italic}
+.occ-pill.shown{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+
+/* Step-by-Step SVG Drawing Tutorial */
+.svg-stage{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:10px;text-align:center}
+.svg-stage svg{width:100%;max-height:290px;height:auto;display:block;margin:0 auto;color:var(--fg)}
+.svg-stage svg .ds{transition:opacity .2s,color .2s}
+.svg-stage svg .ds.done{opacity:.62;color:var(--muted)}
+.svg-stage svg .ds.cur{opacity:1;color:var(--giemsa);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--giemsa) 45%,transparent))}
+.svg-stage svg .ds.future{opacity:.07}
+.step-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:9px}
+.step-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.step-item{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.2px;cursor:pointer}
+.step-item.cur{border-color:var(--giemsa-bd);background:var(--giemsa-bg)}
+.step-item strong{display:block;font-size:13px;color:var(--giemsa);margin-bottom:2px}
+.step-item span{color:var(--fg)}
+.score-pill{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spot-box{background:var(--iodine-bg);border:1px solid color-mix(in srgb,var(--iodine-bd) 40%,transparent);border-radius:9px;padding:8px 10px;font-size:13.8px}
+.spot-box b,.vs-box b,.mem-box b{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.spot-box b{color:var(--iodine)}
+.vs-box{border-left:3px solid var(--giemsa-bd);padding:3px 0 3px 10px;font-size:13.5px;color:var(--fg)}
+.vs-box b{color:var(--giemsa)}
+.mem-box{background:var(--methylene-bg);border-radius:9px;padding:7px 10px;font-size:13.5px}
+.mem-box b{color:var(--methylene)}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(8,6,14,.94);display:grid;place-items:center;padding:16px;overflow:auto;cursor:zoom-out}
+#lb img{max-width:100%;max-height:calc(100vh - 44px);border-radius:8px;background:#fff;cursor:zoom-in}
+#lb.zoom img{max-width:none;max-height:none;width:185%;cursor:zoom-out}
+
+.timer{font-family:var(--f-mono);font-size:13px;font-weight:700;color:var(--giemsa);font-variant-numeric:tabular-nums;min-width:4ch;display:inline-block;text-align:center}
+.timer.over{color:var(--bad)}
+.check-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.check-box h4{margin:0 0 6px;font-size:13px;color:var(--ok);text-transform:uppercase;letter-spacing:.05em}
+.check-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:4px 10px;margin:0;padding:0;list-style:none;font-size:13px}
+.check-list label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.check-list input{accent-color:var(--ok);margin-top:3px}
+.check-score{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);margin-top:6px}
+@media print{.draw-tabs,.layer-bar,.step-bar,.tut-veil,#drawControls{display:none!important}.svg-stage svg .ds{opacity:1!important;color:#000!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="drawControls" style="display:flex;justify-content:flex-end;padding-top:12px"><button type="button" class="btn sm" id="btnTheme">Light</button></div>
+<h2 id="drawings">Hand-drawing studio <span class="tag t-hot">[N] EXAM DIAGRAMS</span></h2>
+<p class="lede">Built from the professor's own diagram sheet. Recall the masked labels on the left (by layer, or blind with the name hidden), then follow the step-by-step drawing guide on the right, draw it on paper against the timer, and tick the labels you got right.</p>
+
+<div class="draw-shell" id="drawStudio">
+  <div class="draw-tabs" id="drawTabs" role="tablist" aria-label="Detailed Exam Diagrams"></div>
+  <div class="draw-workspace">
+    <!-- Left Pane: Multi-Layer Label Occlusion Trainer -->
+    <div class="draw-pane">
+      <div class="draw-head">
+        <div>
+          <h3 class="draw-title" id="drTitle" tabindex="0" role="button" title="Tap or press Enter to toggle name visibility"></h3>
+          <div class="draw-sub" id="drSub"></div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" class="btn sm" id="drBlindName">Hide Name</button>
+          <button type="button" class="btn sm" id="drZoom">Zoom Orig</button>
+          <button type="button" class="btn sm" id="drP3Notes" hidden>Page 3 Notes</button>
+        </div>
+      </div>
+
+      <div class="layer-bar" id="drLayerBar"></div>
+
+      <div class="occ-stage" id="drStage">
+        <img id="drImg" alt="Detailed exam diagram">
+        <div id="drMasks"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <span class="score-pill" id="drProgress">Click any numbered mask box to peek/toggle!</span>
+        <button type="button" class="btn sm" id="drToggleAll">Reveal All Labels</button>
+      </div>
+      <div class="occ-legend" id="drLegend"></div>
+    </div>
+
+    <!-- Right Pane: Step-by-Step Hand-Drawing Tutorial -->
+    <div class="draw-pane" id="drTutPane">
+      <div class="tut-veil" id="drTutVeil" hidden>
+        <span class="tag t-hot">🎯 BLIND QUIZ ACTIVE</span>
+        <strong style="font-size:16px">Drawing Tutorial Hidden (No Spoilers!)</strong>
+        <p>First name this diagram aloud and recall the masked labels on the left — then reveal the name and step-by-step drawing guide.</p>
+        <button type="button" class="btn primary" id="drUnblindBtn">Reveal Name &amp; Drawing Guide</button>
+      </div>
+      <div class="draw-head">
+        <div>
+          <h4 style="margin:0;color:var(--giemsa)">✏️ HOW TO DRAW IT BY HAND (FULL MARKS)</h4>
+          <div class="draw-sub" id="drTimeInfo"></div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <span class="timer" id="drTimer" title="Paper drawing timer">2:00</span>
+          <button type="button" class="btn sm" id="drTimerBtn">Start timer</button>
+          <button type="button" class="btn sm" id="drPrevStep">← Prev</button>
+          <button type="button" class="btn sm primary" id="drNextStep">Next Step →</button>
+        </div>
+      </div>
+
+      <div class="step-bar" id="drStepBar"></div>
+      <div class="svg-stage" id="drSvgStage"></div>
+
+      <div class="mem-box" style="margin-bottom:9px">
+        <b>2-Minute Paper Drawing Sequence</b>
+        <span id="drMemOrder"></span>
+      </div>
+
+      <ol class="step-list" id="drStepList"></ol>
+
+      <div class="check-box">
+        <h4>✓ Self-check after drawing on paper</h4>
+        <ul class="check-list" id="drCheck"></ul>
+        <div class="check-score" id="drCheckScore"></div>
+      </div>
+
+      <div class="box b-trap" style="margin-top:10px;padding:10px 12px">
+        <h4 style="margin:0 0 5px;color:var(--iodine)">⚠️ FULL-MARK GRADING CHECKLIST</h4>
+        <ul id="drTips" style="margin:0;padding-left:18px;font-size:13.2px"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: PURPLE PROFESSOR EXPLICIT EXAM CUES -->
+
+</div>
+<div id="lb" hidden><img alt=""></div>
+<script>
+/* DATA. IMGS: { key: data URI of the professor's diagram }.
+   DRAWINGS: [{ id, tab, title, sub, badge, badgeCls, labRef, drawTime:"~2 min", imgKey, hasP3Notes:false,
+     layers:[[1,"what layer 1 covers"],...], labels:[{n, t:"exact sheet wording", l:layer, b:[x1,y1,x2,y2] % of image}],
+     memOrder:"one-line order", tips:["grading rules"], steps:[["Step 1 · title","instruction"],...],
+     svgVb:"0 0 W H", svgBody:'<g class="ds" data-step="1">...</g>...' }] */
+const IMGS = { "example": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20280%22%20width%3D%221200%22%20height%3D%22840%22%20style%3D%22color%3A%23111%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23fff%22/%3E%3Cg%20class%3D%22ds%22%20data-step%3D%221%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M125%2026%20C82%2028%2C%2056%2062%2C%2058%20112%20C60%20154%2C%2092%20176%2C%20118%20206%20L125%20216%20L132%20206%20C158%20176%2C%20190%20154%2C%20192%20112%20C194%2062%2C%20168%2028%2C%20125%2026%20Z%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2284%22%20cy%3D%22148%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22166%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%22154%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%22134%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2294%22%20cy%3D%22128%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22122%22%20r%3D%221.2%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/g%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cg%20class%3D%22ds%22%20data-step%3D%222%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M125%2046%20C106%2024%2C%2068%2038%2C%2068%2078%20C68%20106%2C%20102%20112%2C%20122%2086%22%20stroke-dasharray%3D%224%203%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M125%2046%20C144%2024%2C%20182%2038%2C%20182%2078%20C182%20106%2C%20148%20112%2C%20128%2086%22%20stroke-dasharray%3D%224%203%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2295%22%20cy%3D%2270%22%20rx%3D%2210%22%20ry%3D%2215%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%2270%22%20r%3D%223.5%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22155%22%20cy%3D%2270%22%20rx%3D%2210%22%20ry%3D%2215%22/%3E%3Ccircle%20cx%3D%22155%22%20cy%3D%2270%22%20r%3D%223.5%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/g%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cg%20class%3D%22ds%22%20data-step%3D%223%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22122%22%20cy%3D%2254%22%20r%3D%222.3%22%20fill%3D%22currentColor%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2254%22%20r%3D%222.3%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22123%22%20y1%3D%2256%22%20x2%3D%22123%22%20y2%3D%22214%22/%3E%3Cline%20x1%3D%22127%22%20y1%3D%2256%22%20x2%3D%22127%22%20y2%3D%22214%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22125%22%20cy%3D%22126%22%20rx%3D%2218%22%20ry%3D%224%22%20transform%3D%22rotate%2814%20125%20126%29%22%20fill%3D%22currentColor%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/g%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cg%20class%3D%22ds%22%20data-step%3D%224%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M122%2050%20C100%2032%2C%2064%2046%2C%2046%2082%20C38%20100%2C%2044%20114%2C%2038%20130%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M128%2050%20C150%2032%2C%20186%2046%2C%20204%2082%20C212%20100%2C%20206%20114%2C%20212%20130%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M123%2068%20C108%20106%2C%2070%20132%2C%2042%20174%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M127%2068%20C148%20104%2C%20182%20130%2C%20208%20172%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M129%2066%20C138%20112%2C%20162%20152%2C%20182%20196%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M133%2070%20C146%20114%2C%20170%20152%2C%20190%20192%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M125%20216%20C116%20238%2C%20114%20252%2C%20102%20272%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M125%20216%20C134%20238%2C%20136%20252%2C%20148%20272%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/g%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cg%20class%3D%22ds%22%20data-step%3D%225%22%20fill%3D%22currentColor%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.2%22%20font-size%3D%2210.5%22%20font-family%3D%22system-ui%2Csans-serif%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22158%22%20y1%3D%2240%22%20x2%3D%22232%22%20y2%3D%2236%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%2240%22%20stroke%3D%22none%22%3E1.%20Anterior%20flagellum%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22132%22%20y1%3D%2254%22%20x2%3D%22232%22%20y2%3D%2254%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%2258%22%20stroke%3D%22none%22%3E2.%20Kinetosome%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22178%22%20y1%3D%2270%22%20x2%3D%22232%22%20y2%3D%2270%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%2274%22%20stroke%3D%22none%22%3E3.%20Region%20of%20adhesive%20disk%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22164%22%20y1%3D%2284%22%20x2%3D%22232%22%20y2%3D%2286%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%2290%22%20stroke%3D%22none%22%3E4.%20Nucleus%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22129%22%20y1%3D%22104%22%20x2%3D%22232%22%20y2%3D%22104%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%22108%22%20stroke%3D%22none%22%3E5.%20Ventral%20groove%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22143%22%20y1%3D%22128%22%20x2%3D%22232%22%20y2%3D%22128%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%22132%22%20stroke%3D%22none%22%3E6.%20Median%20body%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22196%22%20y1%3D%22152%22%20x2%3D%22232%22%20y2%3D%22152%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%22156%22%20stroke%3D%22none%22%3E7.%20Posterior%20flagellum%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22184%22%20y1%3D%22186%22%20x2%3D%22232%22%20y2%3D%22186%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%22190%22%20stroke%3D%22none%22%3E8.%20Ventral%20flagella%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%22138%22%20y1%3D%22244%22%20x2%3D%22232%22%20y2%3D%22244%22/%3E%3Cline%20x1%3D%22114%22%20y1%3D%22254%22%20x2%3D%22182%22%20y2%3D%22244%22/%3E%3Ctext%20x%3D%22236%22%20y%3D%22248%22%20stroke%3D%22none%22%3E9.%20Caudal%20flagella%3C/text%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/g%3E%3C/svg%3E" };
+const DRAWINGS = [{"id": "giardia", "tab": "Giardia lamblia", "title": "Giardia lamblia (Trophozoite)", "sub": "Example · 9 labels", "badge": "EXAMPLE", "badgeCls": "t-key", "labRef": "Example diagram (replace with the professor's sheet)", "drawTime": "~2 min", "imgKey": "example", "hasP3Notes": false, "layers": [[1, "Upper 'Smiling Face' Disc (3 labels)"], [2, "Central Axis & Smile (2 labels)"], [3, "All 4 Pairs = 8 Flagella (4 labels)"]], "labels": [{"n": 1, "t": "Anterior flagellum", "l": 3, "b": [58.2, 10.4, 91.0, 15.7]}, {"n": 2, "t": "Kinetosome", "l": 1, "b": [58.2, 16.8, 79.2, 22.1]}, {"n": 3, "t": "Region of adhesive disk", "l": 1, "b": [58.2, 22.5, 98.3, 27.9]}, {"n": 4, "t": "Nucleus", "l": 1, "b": [58.2, 28.2, 74.8, 33.6]}, {"n": 5, "t": "Ventral groove", "l": 2, "b": [58.2, 34.6, 85.1, 40.0]}, {"n": 6, "t": "Median body", "l": 2, "b": [58.2, 43.2, 80.7, 48.6]}, {"n": 7, "t": "Posterior flagellum", "l": 3, "b": [58.2, 51.8, 92.5, 57.1]}, {"n": 8, "t": "Ventral flagella", "l": 3, "b": [58.2, 63.9, 88.0, 69.3]}, {"n": 9, "t": "Caudal flagella", "l": 3, "b": [58.2, 84.6, 86.5, 90.0]}], "memOrder": "Pear outline → 2 Owl Eyes inside Heart Disc → Vertical Spine & Diagonal Smile → 4 Pairs of Flagella (Anterior, Posterior, Ventral, Caudal)!", "tips": ["Draw ALL 4 pairs of flagella (= 8 flagella total) and label all 4 names: Anterior flagellum, Posterior flagellum, Ventral flagella, Caudal flagella.", "NEVER forget the diagonal dark sausage bar across the middle — that's the Median body (the 'smile'!).", "Keep all 9 label lines neat and horizontal on the right side just like the sheet — examiners grade clean horizontal labels fast!", "Use the sheet's exact label wording, never abbreviations: 'Region of adhesive disk', not 'Adhesive disk'."], "steps": [["Step 1 · Teardrop / Pear Body", "Draw a symmetrical upside-down pear: broad rounded dome on top, tapering smoothly to a pointed tail tip at bottom. Lightly stipple the cytoplasm with tiny dots."], ["Step 2 · Heart-Shaped Adhesive Disk & 2 Nuclei", "Inside the upper dome, sketch two overlapping rounded arcs ('Region of adhesive disk'). Inside each lobe draw one oval Nucleus with a dark central dot — now it has 2 owl eyes!"], ["Step 3 · Kinetosome, Ventral Groove & Median Body", "Between the eyes draw the tiny top knot (Kinetosome), drop a straight double vertical rod straight to the tail tip (Ventral groove), and cross it diagonally with a dark oval bar (Median body — the 'smile'!)."], ["Step 4 · All 4 Pairs of Flagella (8 Whiskers!)", "From the top center draw: (1) Anterior flagellum curving up-over and out both sides; (2) Posterior flagellum sweeping out mid-sides; (3) Ventral flagella pair exiting lower-right; (4) Caudal flagella pair hanging off the bottom tip!"], ["Step 5 · Write All 9 Labels (Top → Bottom)", "Stack 9 clean straight lines to the right: 1. Anterior flagellum · 2. Kinetosome · 3. Region of adhesive disk · 4. Nucleus · 5. Ventral groove · 6. Median body · 7. Posterior flagellum · 8. Ventral flagella · 9. Caudal flagella."]], "svgVb": "0 0 400 280", "svgBody": "<g class=\"ds\" data-step=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\">\n            <path d=\"M125 26 C82 28, 56 62, 58 112 C60 154, 92 176, 118 206 L125 216 L132 206 C158 176, 190 154, 192 112 C194 62, 168 28, 125 26 Z\"/>\n            <circle cx=\"84\" cy=\"148\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"102\" cy=\"166\" r=\"1.2\" fill=\"currentColor\"/>\n            <circle cx=\"152\" cy=\"154\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"168\" cy=\"134\" r=\"1.2\" fill=\"currentColor\"/>\n            <circle cx=\"94\" cy=\"128\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"148\" cy=\"122\" r=\"1.2\" fill=\"currentColor\"/>\n          </g>\n          <g class=\"ds\" data-step=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\">\n            <path d=\"M125 46 C106 24, 68 38, 68 78 C68 106, 102 112, 122 86\" stroke-dasharray=\"4 3\"/>\n            <path d=\"M125 46 C144 24, 182 38, 182 78 C182 106, 148 112, 128 86\" stroke-dasharray=\"4 3\"/>\n            <ellipse cx=\"95\" cy=\"70\" rx=\"10\" ry=\"15\"/><circle cx=\"95\" cy=\"70\" r=\"3.5\" fill=\"currentColor\"/>\n            <ellipse cx=\"155\" cy=\"70\" rx=\"10\" ry=\"15\"/><circle cx=\"155\" cy=\"70\" r=\"3.5\" fill=\"currentColor\"/>\n          </g>\n          <g class=\"ds\" data-step=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\">\n            <circle cx=\"122\" cy=\"54\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"128\" cy=\"54\" r=\"2.3\" fill=\"currentColor\"/>\n            <line x1=\"123\" y1=\"56\" x2=\"123\" y2=\"214\"/><line x1=\"127\" y1=\"56\" x2=\"127\" y2=\"214\"/>\n            <ellipse cx=\"125\" cy=\"126\" rx=\"18\" ry=\"4\" transform=\"rotate(14 125 126)\" fill=\"currentColor\"/>\n          </g>\n          <g class=\"ds\" data-step=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\">\n            <path d=\"M122 50 C100 32, 64 46, 46 82 C38 100, 44 114, 38 130\"/>\n            <path d=\"M128 50 C150 32, 186 46, 204 82 C212 100, 206 114, 212 130\"/>\n            <path d=\"M123 68 C108 106, 70 132, 42 174\"/>\n            <path d=\"M127 68 C148 104, 182 130, 208 172\"/>\n            <path d=\"M129 66 C138 112, 162 152, 182 196\"/>\n            <path d=\"M133 70 C146 114, 170 152, 190 192\"/>\n            <path d=\"M125 216 C116 238, 114 252, 102 272\"/>\n            <path d=\"M125 216 C134 238, 136 252, 148 272\"/>\n          </g>\n          <g class=\"ds\" data-step=\"5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.2\" font-size=\"10.5\" font-family=\"system-ui,sans-serif\">\n            <line x1=\"158\" y1=\"40\" x2=\"232\" y2=\"36\"/><text x=\"236\" y=\"40\" stroke=\"none\">1. Anterior flagellum</text>\n            <line x1=\"132\" y1=\"54\" x2=\"232\" y2=\"54\"/><text x=\"236\" y=\"58\" stroke=\"none\">2. Kinetosome</text>\n            <line x1=\"178\" y1=\"70\" x2=\"232\" y2=\"70\"/><text x=\"236\" y=\"74\" stroke=\"none\">3. Region of adhesive disk</text>\n            <line x1=\"164\" y1=\"84\" x2=\"232\" y2=\"86\"/><text x=\"236\" y=\"90\" stroke=\"none\">4. Nucleus</text>\n            <line x1=\"129\" y1=\"104\" x2=\"232\" y2=\"104\"/><text x=\"236\" y=\"108\" stroke=\"none\">5. Ventral groove</text>\n            <line x1=\"143\" y1=\"128\" x2=\"232\" y2=\"128\"/><text x=\"236\" y=\"132\" stroke=\"none\">6. Median body</text>\n            <line x1=\"196\" y1=\"152\" x2=\"232\" y2=\"152\"/><text x=\"236\" y=\"156\" stroke=\"none\">7. Posterior flagellum</text>\n            <line x1=\"184\" y1=\"186\" x2=\"232\" y2=\"186\"/><text x=\"236\" y=\"190\" stroke=\"none\">8. Ventral flagella</text>\n            <line x1=\"138\" y1=\"244\" x2=\"232\" y2=\"244\"/><line x1=\"114\" y1=\"254\" x2=\"182\" y2=\"244\"/><text x=\"236\" y=\"248\" stroke=\"none\">9. Caudal flagella</text>\n          </g>"}];
+const KEY = "drawing-studio:" + location.pathname + ":";
+const store = { get(k, fb){ try { const v = localStorage.getItem(KEY+k); return v==null ? fb : JSON.parse(v); } catch(e){ return fb; } },
+  set(k, v){ try { localStorage.setItem(KEY+k, JSON.stringify(v)); } catch(e){} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const btnTheme = document.getElementById("btnTheme");
+function applyTheme(t){ document.documentElement.setAttribute("data-theme", t); btnTheme.textContent = t === "dark" ? "Light" : "Dark"; store.set("theme", t); }
+applyTheme(store.get("theme", window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+btnTheme.onclick = () => applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
+const lb = document.getElementById("lb"), lbi = lb.querySelector("img");
+function openLb(src, alt){ lbi.src = src; lbi.alt = alt||""; lb.classList.remove("zoom"); lb.hidden = false; }
+lbi.addEventListener("click", e => { e.stopPropagation(); lb.classList.toggle("zoom"); });
+lb.addEventListener("click", () => { lb.hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lb.hidden = true; });
+let drIdx = 0;
+let drMode = "all";       // "all" | "L1" | "L2" | "L3" | "none"
+let drRevealed = new Set();
+let drBlindName = false;
+let drStep = 1;           // 1..5 or 99 (all)
+
+const drawTabsEl = document.getElementById("drawTabs");
+const drTitleEl = document.getElementById("drTitle");
+const drSubEl = document.getElementById("drSub");
+const drImgEl = document.getElementById("drImg");
+const drMasksEl = document.getElementById("drMasks");
+const drLayerBarEl = document.getElementById("drLayerBar");
+const drLegendEl = document.getElementById("drLegend");
+const drProgEl = document.getElementById("drProgress");
+const drBlindBtn = document.getElementById("drBlindName");
+const drZoomBtn = document.getElementById("drZoom");
+const drP3Btn = document.getElementById("drP3Notes");
+const drTutVeilEl = document.getElementById("drTutVeil");
+const drUnblindBtn = document.getElementById("drUnblindBtn");
+const drToggleAllBtn = document.getElementById("drToggleAll");
+const drStepBarEl = document.getElementById("drStepBar");
+const drSvgStageEl = document.getElementById("drSvgStage");
+const drStepListEl = document.getElementById("drStepList");
+const drMemOrderEl = document.getElementById("drMemOrder");
+const drTipsEl = document.getElementById("drTips");
+const drTimeInfoEl = document.getElementById("drTimeInfo");
+
+function isLabelMaskedByMode(lbl){
+  if(drMode === "none") return false;
+  if(drMode === "all") return true;
+  return drMode === ("L" + lbl.l);
+}
+
+function initDrawingTabs(){
+  drawTabsEl.innerHTML = DRAWINGS.map((d, i) => `
+    <button type="button" class="draw-tab${i===drIdx?' on':''}" data-didx="${i}" role="tab" aria-selected="${i===drIdx}">
+      ${d.badge.includes('PAST EXAM') ? '<span class="dot" title="Confirmed past exam"></span>' : ''}
+      <span>${esc(d.tab)}</span>
+    </button>
+  `).join("") + `<button type="button" class="btn sm active" id="drRandomBtn" style="margin-left:auto">🎲 Random Blind Quiz</button>`;
+  document.getElementById("drRandomBtn").onclick = () => {
+    let next = Math.floor(Math.random() * DRAWINGS.length);
+    if(DRAWINGS.length > 1 && next === drIdx) next = (next + 1) % DRAWINGS.length;
+    drIdx = next;
+    drMode = "all";
+    drRevealed = new Set();
+    drBlindName = true;
+    drStep = 1;
+    renderDrawingStudio();
+  };
+}
+
+function syncDrawingTabs(){
+  drawTabsEl.classList.toggle("blind-tabs", drBlindName);
+  drawTabsEl.querySelectorAll("button[data-didx]").forEach(b => {
+    const active = (+b.dataset.didx === drIdx);
+    b.classList.toggle("on", active);
+    b.setAttribute("aria-selected", String(!drBlindName && active));
+  });
+}
+
+function renderDrawingMasks(){
+  const d = DRAWINGS[drIdx];
+  syncDrawingTabs();
+  drTitleEl.textContent = d.title;
+  drTitleEl.classList.toggle("blind", drBlindName);
+  drSubEl.textContent = drBlindName ? "Diagram name hidden — tap title or 'Show Name' to check!" : `${d.badge} · ${d.labRef} · ${d.labels.length} labels`;
+  drBlindBtn.textContent = drBlindName ? "Show Name" : "Hide Name";
+  drBlindBtn.classList.toggle("active", drBlindName);
+  drImgEl.alt = drBlindName ? "Detailed exam diagram (name hidden)" : (d.title + " detailed diagram");
+  drP3Btn.hidden = drBlindName || !d.hasP3Notes;
+  drTutVeilEl.hidden = !drBlindName;
+
+  let activeMaskedCount = 0, revealedCount = 0;
+  drMasksEl.innerHTML = d.labels.map(lbl => {
+    const inMode = isLabelMaskedByMode(lbl);
+    if(!inMode) return "";
+    activeMaskedCount++;
+    const isRev = drRevealed.has(lbl.n);
+    if(isRev) revealedCount++;
+    const [x1, y1, x2, y2] = lbl.b;
+    const lyrCls = drMode === "all" ? "" : (" l" + lbl.l);
+    const prefix = drMode === "all" ? "#" : "?";
+    return `<button type="button" class="occ-box${lyrCls}${isRev?' revealed':''}" data-lnum="${lbl.n}" style="left:${x1}%;top:${y1}%;width:${(x2-x1).toFixed(2)}%;height:${(y2-y1).toFixed(2)}%" aria-label="Toggle label ${lbl.n}" title="${isRev ? 'Click to hide #' + lbl.n : 'Click to reveal #' + lbl.n}">${prefix}${lbl.n}</button>`;
+  }).join("");
+
+  drLegendEl.innerHTML = d.labels.map(lbl => {
+    const inMode = isLabelMaskedByMode(lbl);
+    const isHidden = inMode && !drRevealed.has(lbl.n);
+    return `<button type="button" class="occ-pill ${isHidden ? 'masked' : 'shown'}" data-lnum="${lbl.n}">
+      <span class="num">#${lbl.n}</span>
+      <span class="txt">${isHidden ? 'Tap to reveal (L' + lbl.l + ')' : esc(lbl.t)}</span>
+    </button>`;
+  }).join("");
+
+  if(activeMaskedCount === 0){
+    drProgEl.textContent = `Showing all ${d.labels.length} labels (Original Sheet)`;
+    drToggleAllBtn.textContent = "Hide ALL Labels";
+  } else {
+    drProgEl.textContent = `Revealed: ${revealedCount} / ${activeMaskedCount} masked labels (tap any box)`;
+    drToggleAllBtn.textContent = revealedCount === activeMaskedCount ? "Re-Hide Masked" : "Reveal All Labels";
+  }
+}
+
+function renderDrawingSteps(){
+  const d = DRAWINGS[drIdx];
+  drTimeInfoEl.textContent = `Target paper time: ${d.drawTime} · ${d.labels.length} required labels`;
+  drMemOrderEl.textContent = d.memOrder;
+  drTipsEl.innerHTML = d.tips.map(t => `<li>${esc(t)}</li>`).join("");
+
+  drStepBarEl.innerHTML = d.steps.map((_, i) => `
+    <button type="button" class="lyr-btn${drStep===(i+1)?' on':''}" data-step="${i+1}">Step ${i+1}</button>
+  `).join("") + `<button type="button" class="lyr-btn rev${drStep===99?' on':''}" data-step="99">All Steps</button>`;
+
+  drSvgStageEl.innerHTML = `<svg viewBox="${d.svgVb}" role="img" aria-label="Step-by-step hand drawing guide">${d.svgBody}</svg>`;
+  drSvgStageEl.querySelectorAll(".ds").forEach(g => {
+    const s = +g.dataset.step;
+    if(drStep === 99){
+      g.classList.add("cur");
+    } else if(s < drStep){
+      g.classList.add("done");
+    } else if(s === drStep){
+      g.classList.add("cur");
+    } else {
+      g.classList.add("future");
+    }
+  });
+
+  drStepListEl.innerHTML = d.steps.map(([stT, stD], i) => `
+    <li class="step-item${(drStep===(i+1) || drStep===99)?' cur':''}" data-step="${i+1}" tabindex="0" role="button">
+      <strong>${esc(stT)}</strong>
+      <span>${esc(stD)}</span>
+    </li>
+  `).join("");
+}
+
+function renderDrawingStudio(){
+  const d = DRAWINGS[drIdx];
+  drImgEl.src = IMGS[d.imgKey];
+
+  drLayerBarEl.innerHTML =
+    `<button type="button" class="lyr-btn${drMode==='all'?' on':''}" data-mode="all">Hide ALL (${d.labels.length})</button>` +
+    d.layers.map(([ln, lname]) => `<button type="button" class="lyr-btn l${ln}${drMode===('L'+ln)?' on':''}" data-mode="L${ln}" title="${esc(lname)}">Hide Layer ${ln}</button>`).join("") +
+    `<button type="button" class="lyr-btn rev${drMode==='none'?' on':''}" data-mode="none">Show Original</button>`;
+
+  renderDrawingMasks();
+  renderDrawingSteps();
+}
+
+drawTabsEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-didx]");
+  if(!b) return;
+  drIdx = +b.dataset.didx;
+  drMode = "all";
+  drRevealed = new Set();
+  drBlindName = false;
+  drStep = 1;
+  renderDrawingStudio();
+});
+
+drLayerBarEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-mode]");
+  if(!b) return;
+  drMode = b.dataset.mode;
+  drRevealed = new Set();
+  renderDrawingStudio();
+});
+
+function toggleLabelNum(n){
+  const d = DRAWINGS[drIdx];
+  const lbl = d.labels.find(x => x.n === n);
+  if(!lbl) return;
+  if(!isLabelMaskedByMode(lbl)) return;
+  if(drRevealed.has(n)) drRevealed.delete(n);
+  else drRevealed.add(n);
+  renderDrawingMasks();
+}
+drMasksEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-lnum]");
+  if(b) toggleLabelNum(+b.dataset.lnum);
+});
+drLegendEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-lnum]");
+  if(b) toggleLabelNum(+b.dataset.lnum);
+});
+drTitleEl.onclick = () => { drBlindName = !drBlindName; renderDrawingMasks(); };
+drTitleEl.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); drBlindName = !drBlindName; renderDrawingMasks(); } });
+drBlindBtn.onclick = () => { drBlindName = !drBlindName; renderDrawingMasks(); };
+drUnblindBtn.onclick = () => { drBlindName = false; renderDrawingMasks(); };
+drZoomBtn.onclick = () => { const d = DRAWINGS[drIdx]; openLb(IMGS[d.imgKey], drBlindName ? "Detailed exam diagram" : d.title); };
+drP3Btn.onclick = () => openLb(IMGS["d_p3_notes"], "Page 3 Handwritten Culex vs Anopheles Notes");
+drToggleAllBtn.onclick = () => {
+  const d = DRAWINGS[drIdx];
+  if(drMode === "none"){ drMode = "all"; drRevealed = new Set(); renderDrawingStudio(); return; }
+  const activeNums = d.labels.filter(isLabelMaskedByMode).map(x => x.n);
+  const allShown = activeNums.every(n => drRevealed.has(n));
+  drRevealed = allShown ? new Set() : new Set(activeNums);
+  renderDrawingMasks();
+};
+
+drStepBarEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-step]");
+  if(!b) return;
+  drStep = +b.dataset.step;
+  renderDrawingSteps();
+});
+drStepListEl.addEventListener("click", e => {
+  const li = e.target.closest("li[data-step]");
+  if(!li) return;
+  drStep = +li.dataset.step;
+  renderDrawingSteps();
+});
+drStepListEl.addEventListener("keydown", e => {
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const li = e.target.closest("li[data-step]");
+  if(!li) return;
+  e.preventDefault();
+  drStep = +li.dataset.step;
+  renderDrawingSteps();
+});
+document.getElementById("drPrevStep").onclick = () => {
+  const maxS = DRAWINGS[drIdx].steps.length;
+  drStep = drStep === 99 ? maxS : Math.max(1, drStep - 1);
+  renderDrawingSteps();
+};
+document.getElementById("drNextStep").onclick = () => {
+  const maxS = DRAWINGS[drIdx].steps.length;
+  drStep = drStep >= maxS ? 99 : drStep + 1;
+  renderDrawingSteps();
+};
+
+
+
+const drTimerEl = document.getElementById("drTimer"), drTimerBtn = document.getElementById("drTimerBtn");
+let drTimerId = null, drTimerLeft = 0;
+function drTimerTarget(){ const m = /(\d+(?:\.\d+)?)\s*min/.exec(DRAWINGS[drIdx].drawTime || ""); return Math.round((m ? +m[1] : 2) * 60); }
+function drTimerShow(){ const s = Math.abs(drTimerLeft); drTimerEl.textContent = (drTimerLeft < 0 ? "+" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); drTimerEl.classList.toggle("over", drTimerLeft < 0); }
+function drTimerReset(){ clearInterval(drTimerId); drTimerId = null; drTimerLeft = drTimerTarget(); drTimerBtn.textContent = "Start timer"; drTimerShow(); }
+drTimerBtn.onclick = () => { if (drTimerId) { drTimerReset(); return; } drTimerLeft = drTimerTarget(); drTimerBtn.textContent = "Stop"; drTimerId = setInterval(() => { drTimerLeft--; drTimerShow(); }, 1000); drTimerShow(); };
+const drCheckEl = document.getElementById("drCheck"), drCheckScoreEl = document.getElementById("drCheckScore");
+function renderDrawingCheck(){
+  const d = DRAWINGS[drIdx], got = store.get("check-" + d.id, []);
+  drCheckEl.innerHTML = d.labels.map(l => `<li><label><input type="checkbox" data-n="${l.n}"${got.includes(l.n) ? " checked" : ""}> ${esc(l.t)}</label></li>`).join("");
+  drCheckScoreEl.textContent = `${got.length} / ${d.labels.length} labels drawn and named correctly` + (got.length === d.labels.length ? " · full marks" : "");
+}
+drCheckEl.addEventListener("change", () => { const d = DRAWINGS[drIdx]; store.set("check-" + d.id, [...drCheckEl.querySelectorAll("input:checked")].map(i => +i.dataset.n)); renderDrawingCheck(); });
+const _renderStudio = renderDrawingStudio;
+renderDrawingStudio = function(){ _renderStudio(); renderDrawingCheck(); drTimerReset(); };
+
+initDrawingTabs();
+renderDrawingStudio();
+</script>
+</body>
+</html>

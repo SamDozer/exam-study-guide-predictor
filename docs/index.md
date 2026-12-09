@@ -9,6 +9,12 @@ It's a free, open-source [Claude skill](https://docs.claude.com/en/docs/agents-a
 
 [**See a real example →**](examples/environmental-biotechnology/) · [**Install the skill**](https://github.com/SamDozer/exam-study-guide-predictor#install-the-skill) · [**GitHub**](https://github.com/SamDozer/exam-study-guide-predictor)
 
+## Example: practical exam with a hand-drawing studio
+
+[Open the parasitology practical guide →](examples/parasitology-practical/): 51 specimen photos with their names removed, a spot-ID quiz, 6 exam drawings taught step by step with masked-label recall, and a [131-card Anki deck](examples/parasitology-practical/anki/Parasitology_Practical_Labs1-8.apkg).
+
+![Drawing studio: masked labels on the professor's diagram, step-by-step drawing guide beside it](images/para-drawing-studio.jpg)
+
 ## Featured: a full midterm guide with the real slides explained
 
 [Open the BtBio 413 midterm guide →](examples/btbio-413-midterm/): built in one night from two lecture PDFs, past midterms and quizzes. Every important slide is shown and explained for the exam: what's tested, every label decoded, life cycles step by step.

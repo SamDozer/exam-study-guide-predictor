@@ -455,3 +455,13 @@ def test_slide_images_renders_pages_with_manifest_and_stubs(tmp_path):
     assert "adhesive disk" in m[0]["text"]
     stub = (tmp_path / "slides" / "L2_s003.html").read_text(encoding="utf-8")
     assert stub.startswith('<figure class="fig"><img src="data:image/jpeg;base64,') and "LECTURE 2 · SLIDE 3" in stub
+
+
+def test_drawing_studio_asset_has_engine_and_full_label_wording():
+    t = (ROOT / "exam-study-guide-predictor" / "assets" / "drawing-studio.html").read_text(encoding="utf-8")
+    for needle in ['id="drawStudio"', 'id="drMasks"', 'id="drSvgStage"', 'id="drTimerBtn"', 'id="drCheck"',
+                   "const DRAWINGS", "function renderDrawingStudio", "Region of adhesive disk"]:
+        assert needle in t, needle
+    assert "Hamed" not in t and "Adhesive disk<" not in t
+    skill = (ROOT / "exam-study-guide-predictor" / "SKILL.md").read_text(encoding="utf-8")
+    assert "assets/drawing-studio.html" in skill and "drawing-tutorials.md" in skill
