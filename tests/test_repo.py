@@ -465,3 +465,40 @@ def test_drawing_studio_asset_has_engine_and_full_label_wording():
     assert "Hamed" not in t and "Adhesive disk<" not in t
     skill = (ROOT / "exam-study-guide-predictor" / "SKILL.md").read_text(encoding="utf-8")
     assert "assets/drawing-studio.html" in skill and "drawing-tutorials.md" in skill
+
+
+def _visible_words(html_text):
+    import html as htmllib
+    import re
+    body = re.sub(r"<script>.*?</script>|<style>.*?</style>", "", html_text, flags=re.S)
+    body = re.sub(r'<aside class="toc".*?</aside>|<div class="part".*?</div>|<button class="to-top".*?</button>'
+                  r'|<span class="sec-num">.*?</span>', "", body, flags=re.S)
+    return sorted(htmllib.unescape(re.sub(r"<[^>]+>", " ", body)).replace("·", " ").split())
+
+
+@pytest.mark.parametrize("guide", ["exam-study-guide-predictor/assets/guide-template.html",
+                                   "docs/examples/btbio-413-midterm/index.html"])
+def test_restructure_guide_keeps_content_and_adds_structure(tmp_path, guide):
+    src = ROOT / guide
+    out = tmp_path / "out.html"
+    r = run(SCRIPTS / "restructure_guide.py", src, "-o", out)
+    assert r.returncode == 0, r.stderr
+    before, after = src.read_text(encoding="utf-8"), out.read_text(encoding="utf-8")
+    import re
+    n_h2 = len(re.findall(r'<h2 id="', before))
+    assert after.count('<section class="sec"') == n_h2 and 'class="shell"' in after
+    assert '<aside class="toc"' in after and '<div class="part"' in after
+    # every link in the sidebar points at an id that exists
+    ids = set(re.findall(r'id="([^"]+)"', after))
+    toc = after.split('<aside class="toc"', 1)[1].split("</aside>", 1)[0]
+    assert all(h in ids for h in re.findall(r'href="#([^"]+)"', toc))
+    # nothing removed: same words (section numbers live in the badge), same images and scripts
+    numless = re.sub(r'(<h2 id="[^"]+">)\s*\d+\s*·\s*', r"\1", before)
+    assert _visible_words(numless) == _visible_words(after)
+    assert before.count("<img") == after.count("<img")
+    assert after.count("<script") == before.count("<script") + 1
+    assert after.count("<div") - after.count("</div>") == before.count("<div") - before.count("</div>")
+    # running it again changes nothing
+    r2 = run(SCRIPTS / "restructure_guide.py", out)
+    assert r2.returncode == 0 and "already restructured" in r2.stdout
+    assert out.read_text(encoding="utf-8") == after

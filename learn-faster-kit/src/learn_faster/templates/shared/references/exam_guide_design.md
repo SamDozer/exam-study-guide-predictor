@@ -81,4 +81,5 @@ The engine shows correct / wrong / not tried out of the total, remembers answers
 - Every slide card has a source line, an exam angle, and decoded labels; numbered diagrams use the step badges.
 - Every colour is used only for its meaning; nothing from outside the slides is styled as course material.
 - File size: aim for under 6 MB. Compress or drop slides if it's bigger; it must open quickly on a phone.
+- Run `python scripts/restructure_guide.py <guide.html>` on the finished file (parts, section cards, sidebar contents); it changes no content.
 - Open the file once in light and dark mode and at phone width before delivering (no horizontal scrolling except tables).
