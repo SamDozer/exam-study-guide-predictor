@@ -105,6 +105,8 @@ Read `references/solving-layer.md` and build the execution half: question-type r
 
 **HTML (default): start from `assets/guide-template.html` and follow `references/study-guide-design.md`.** That is the house style: stain-named colours with one fixed meaning each, a tonight's plan built from the real clock, and per-lecture **slide cards** (the real slide rendered with `scripts/slide_images.py`, then its exam angle, decoded labels and numbered steps). It also has interactive past-paper and practice banks. Read `references/output-format.md` for the section catalog (what activates when) and the .docx route. Assemble only the justified sections, ordered by marks, grouped by doctor when several teach the course.
 
+**Structure pass (always, HTML only).** When the HTML is complete, run `python scripts/restructure_guide.py <guide.html>` (inside a build script: `from restructure_guide import restructure; html = restructure(html)` just before writing the file). It groups the sections into parts (Plan & Scope / The Lectures / Review & Traps / Practice & Exam Day), puts each section in a card with a number badge, splits long headings into title and subtitle, adds ids to every `h3`, a sticky sidebar contents with scroll highlighting on wide screens, a highlighted chip bar on phones, a progress bar and a back-to-top button. It changes no content, keeps a `.before-restructure.html` backup, and is safe to run twice. Sections are grouped by id through `PART_OF` at the top of the script; an unknown id counts as lecture content, so add new non-lecture section ids there. It refuses to wrap a section whose `<div>`s don't balance: fix the markup and rerun.
+
 ### Step 6 — Self-check and coverage audit
 
 Before delivering, verify:
@@ -119,7 +121,8 @@ Before delivering, verify:
 - every photographed page was enhanced, and pages needing it were read twice (see `reading-images.md` §3); every uncertain or illegible reading is listed for the student with its photo and tile name; no HIGH prediction rests on an unconfirmed reading; scientific errors found on a page are in the audit, not silently fixed;
 - every outside-source addition is flagged;
 - the solving-layer coverage audit (`solving-layer.md` §17) passes; where a topic has no real example, say so instead of inventing one;
-- the "Checked and skipped" list names every section that didn't activate.
+- the "Checked and skipped" list names every section that didn't activate;
+- the HTML went through `scripts/restructure_guide.py` (sidebar contents and part dividers present; every sidebar link resolves).
 
 Then save the file and present it. Keep the closing message short: sections built, top HIGH predictions, and the one extra source that would most improve the prediction.
 
