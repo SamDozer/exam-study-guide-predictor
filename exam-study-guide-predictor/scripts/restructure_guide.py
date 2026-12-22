@@ -5,6 +5,8 @@ Keeps every piece of content. Adds:
     Review & Traps / Practice & Exam Day)
   - one card per section, with a number badge and a title / subtitle split
   - ids on every h3, a sticky sidebar table of contents on wide screens
+  - the reading layer (reading_layer.py): built-in fonts, Arabic, larger text,
+    text-size and light/dark buttons
   - scroll-spy highlighting (sidebar + chip bar), a reading-progress bar
     and a back-to-top button
 
@@ -26,6 +28,8 @@ import html as htmllib
 import re
 import shutil
 from pathlib import Path
+
+from reading_layer import MARKER as READING_MARKER, apply as reading_layer
 
 # Section id -> part. Any id not listed is treated as lecture content.
 # Edit these sets if a guide uses other section ids.
@@ -168,7 +172,7 @@ def split_title(inner: str) -> tuple[str, str, str]:
 
 def restructure(doc: str) -> str:
     if MARKER in doc:
-        return doc  # already processed
+        return reading_layer(doc)  # structure done; add the reading layer if missing
 
     nav_part = doc.split("</nav>", 1)[0] if "</nav>" in doc else ""
     chip_labels = dict(re.findall(r'<a href="#([^"]+)">(.*?)</a>', nav_part))
@@ -267,7 +271,7 @@ def restructure(doc: str) -> str:
         raise ValueError("could not find the </div> that closes .wrap after the footer")
     tail = tail.replace("</body>", JS + "</body>", 1)
 
-    return head + "".join(out_body) + "\n" + tail
+    return reading_layer(head + "".join(out_body) + "\n" + tail)
 
 
 def main() -> None:
@@ -279,7 +283,7 @@ def main() -> None:
         ap.error("-o works with a single input file")
     for src in a.files:
         doc = src.read_text(encoding="utf-8")
-        if MARKER in doc:
+        if MARKER in doc and READING_MARKER in doc:
             print(f"skip (already restructured): {src}")
             continue
         new = restructure(doc)

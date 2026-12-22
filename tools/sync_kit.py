@@ -29,6 +29,7 @@ PAIRS = [
     (SKILL / "references" / "drawing-tutorials.md", KIT_SHARED / "references" / "exam_drawing_tutorials.md"),
     (SKILL / "scripts" / "extract_emphasis.py", KIT_SHARED / "scripts" / "extract_emphasis.py"),
     (SKILL / "scripts" / "anki_import.py", KIT_SHARED / "scripts" / "anki_import.py"),
+    (SKILL / "scripts" / "reading_layer.py", KIT_SHARED / "scripts" / "reading_layer.py"),
     (SKILL / "scripts" / "restructure_guide.py", KIT_SHARED / "scripts" / "restructure_guide.py"),
 ]
 

@@ -470,9 +470,9 @@ def test_drawing_studio_asset_has_engine_and_full_label_wording():
 def _visible_words(html_text):
     import html as htmllib
     import re
-    body = re.sub(r"<script>.*?</script>|<style>.*?</style>", "", html_text, flags=re.S)
+    body = re.sub(r"<script>.*?</script>|<style[^>]*>.*?</style>", "", html_text, flags=re.S)
     body = re.sub(r'<aside class="toc".*?</aside>|<div class="part".*?</div>|<button class="to-top".*?</button>'
-                  r'|<span class="sec-num">.*?</span>', "", body, flags=re.S)
+                  r'|<span class="sec-num">.*?</span>|<div class="reader".*?</div>', "", body, flags=re.S)
     return sorted(htmllib.unescape(re.sub(r"<[^>]+>", " ", body)).replace("·", " ").split())
 
 
@@ -496,9 +496,38 @@ def test_restructure_guide_keeps_content_and_adds_structure(tmp_path, guide):
     numless = re.sub(r'(<h2 id="[^"]+">)\s*\d+\s*·\s*', r"\1", before)
     assert _visible_words(numless) == _visible_words(after)
     assert before.count("<img") == after.count("<img")
-    assert after.count("<script") == before.count("<script") + 1
+    assert after.count("<script") == before.count("<script") + 2
     assert after.count("<div") - after.count("</div>") == before.count("<div") - before.count("</div>")
     # running it again changes nothing
     r2 = run(SCRIPTS / "restructure_guide.py", out)
     assert r2.returncode == 0 and "already restructured" in r2.stdout
     assert out.read_text(encoding="utf-8") == after
+
+
+# ---------------------------------------------------------------- reading layer
+
+def test_reading_layer_offline_fonts_arabic_and_sizes(tmp_path):
+    page = tmp_path / "g.html"
+    page.write_text('<!doctype html><html><head>'
+                    '<link href="https://fonts.googleapis.com/css2?family=Spectral" rel="stylesheet">'
+                    '<style>:root{--f-body:"Public Sans", sans-serif}.a{font-size:11.5px}.b{font:14px serif}'
+                    ':root[data-theme="dark"]{color:#fff}</style></head><body>'
+                    '<p title="سؤال">He said ده مهم للامتحان (L3).</p><script>const q="سؤال";</script></body></html>',
+                    encoding="utf-8")
+    r = run(SCRIPTS / "reading_layer.py", page)
+    assert r.returncode == 0, r.stderr
+    out = page.read_text(encoding="utf-8")
+    assert "fonts.googleapis" not in out and out.count("data:font/woff2;base64,") >= 10
+    assert '<bdi class="ar" lang="ar">ده مهم للامتحان</bdi> (L3).' in out
+    assert 'title="سؤال"' in out and 'const q="سؤال";' in out
+    assert ".a{font-size:0.8125rem}" in out and ".b{font:1rem serif}" in out
+    assert "data-theme-toggle" in out and '"Public Sans", "Noto Naskh Arabic",' in out
+    assert "skip" in run(SCRIPTS / "reading_layer.py", page).stdout
+    assert page.read_text(encoding="utf-8") == out
+
+
+def test_template_has_no_web_fonts_or_px_text():
+    text = (ROOT / "exam-study-guide-predictor" / "assets" / "guide-template.html").read_text(encoding="utf-8")
+    assert "fonts.googleapis" not in text
+    import re
+    assert not re.search(r"font(-size)?:[^;}]*\dpx", text)
