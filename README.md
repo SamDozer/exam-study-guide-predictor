@@ -171,7 +171,8 @@ exam-study-guide-predictor/                 # the skill (source of truth)
     ├── extract_emphasis.py                 # bold/underline/colour/highlight extractor (PDF + PPTX)
     ├── enhance_scan.py                     # phone-photo enhancer: perspective, shadows, contrast, B/W, ink layers, tiles
     ├── anki_import.py                      # push flashcards into Anki via AnkiConnect (stdlib only)
-    └── restructure_guide.py                # final pass on HTML guides: parts, section cards, sidebar contents (stdlib only)
+    ├── restructure_guide.py                # final pass on HTML guides: parts, section cards, sidebar contents (stdlib only)
+    └── reading_layer.py                    # offline fonts, Arabic, text size, light/dark (run by the line above)
 learn-faster-kit/                           # Enhanced Learn FASTER (MIT © Hugo Lau, extended)
 dist/exam-study-guide-predictor.skill       # packaged, installable skill
 tools/sync_kit.py                           # copies the skill's references/scripts into the kit

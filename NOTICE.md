@@ -14,3 +14,7 @@ This repository combines:
 3. **Image-enhancement techniques** in `scripts/enhance_scan.py` are independent implementations of standard methods, chosen after reviewing open-source projects: four-corner perspective correction (as in vipul-sharma20/document-scanner and andrewdcampbell/OpenCV-Document-Scanner), background-division shadow removal (as surveyed in CV-Reimplementation/TraditionalDocumentShadowRemoval), Sauvola binarization (as in openpaperwork/libpillowfight), and ink-colour separation inspired by mzucker/noteshrink (MIT). No code from these projects is included.
 
 4. **Not bundled:** [anki-skill](https://github.com/doasfrancisco/anki-skill) by doasfrancisco is recommended as an optional companion for creating single Anki cards in Claude Code. It has no license file, so none of its code is included here; `scripts/anki_import.py` is an independent implementation against the public AnkiConnect API.
+
+## Fonts
+
+The files in `exam-study-guide-predictor/assets/fonts/` are Spectral, Public Sans, JetBrains Mono and Noto Naskh Arabic from Google Fonts, under the SIL Open Font License 1.1 (see `OFL.txt` there). Guides made by the skill embed them.
