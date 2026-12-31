@@ -106,11 +106,15 @@ Per high-priority topic, flag five levels so the student sees where preparation 
 
 Tag every worked question with its origin where possible: *Source: Midterm 2024, Q3* · *Source: Booklet p45, Example 2* · *Source: Lecture 7, Example 1* (same tag format as `prediction-and-analysis.md` §5). This lets the student return to the original and makes professor-derived examples obvious.
 
-## 15. Time-budget prioritization ("if you have only X hours")
+## 15. When time is short
 
-When the student gives a time limit or the exam is imminent, produce **TIME AVAILABLE → TOPICS → EXACT TASK**.
+Follow the triage order in `study-planning-and-mocks.md` §3: unseen concepts first, then untried diagrams, major confusions, written answers, targeted retrieval, and only then what is already known. Breadth before depth. Name anything left uncovered.
 
-Order by: marks → past-exam recurrence → explicit professor emphasis → probability of appearing → difficulty → speed of mark gain (see `prediction-and-analysis.md` §1b). Skip anything dropped from scope (§0a). Never prescribe equal time across topics. For a beginner, front-load high-yield procedures and recurring question structures before low-yield theory.
+## 15a. Command words
+
+Teach what each asks for, with one worked example from the course: **define** (precise sentence), **explain** (mechanism with cause), **discuss** (several sides, with a conclusion), **compare** (matched points, table), **justify / give reason** (the one causal link), **describe** (features in order), **illustrate** (example or sketch), **draw** (figure with every relationship), **label** (names in place), **calculate** (formula, substitution, unit), **interpret** (what the data means), **predict** (change, direction, why).
+
+Every substantial written item carries: model answer, keywords, minimum to pass, fuller version, where marks are lost, accepted alternatives, whether a diagram helps, and how to self-mark.
 
 ## 16. Exam-room attack plan
 
@@ -121,6 +125,6 @@ When the exam is imminent, add an execution strategy fitted to the *actual* form
 
 ## 17. Coverage audit (run before delivery)
 
-Verify: every past-exam question type covered · recurring worksheet structures covered · every explicit professor cue covered · every major calculation procedure demonstrated · likely written-question structures demonstrated · every high-confidence prediction evidence-backed · source errors flagged · no important topic left without a "how to solve" · no topic over-weighted despite weak exam evidence.
+Verify: every past-exam question type covered · recurring worksheet structures covered · every explicit professor cue covered · every major calculation procedure demonstrated · likely written-question structures demonstrated · every high-confidence prediction evidence-backed · source errors flagged · no concept left without retrieval practice · no topic cut for lack of exam evidence.
 
 Where a topic is important but has no real example, state plainly: **"Concept covered, but no professor-style example was found in the supplied material."**
