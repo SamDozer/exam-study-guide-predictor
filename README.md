@@ -195,3 +195,16 @@ Then rebuild `dist/exam-study-guide-predictor.skill` (a zip of the `exam-study-g
 ## Credit & license
 
 MIT — see [LICENSE](LICENSE). Prediction method derived from exam-prep prompts by Hossam Mahmoud, Abdelrahman El-Dbeky and Ahmed Hussein (Eddie). The spaced-repetition kit is **Learn FASTER**, MIT © 2025 Hugo Lau, bundled and extended under `learn-faster-kit/`. See [NOTICE.md](NOTICE.md).
+
+## Source-first coverage
+
+The lectures define what you study; past papers only change how deeply. The skill lists every slide, builds one concept inventory, checks it, and builds the guide, flashcards, planner and mock exams from it.
+
+```powershell
+py exam-study-guide-predictor/scripts/source_inventory.py L1.pdf L2.pptx --out inventory
+py exam-study-guide-predictor/scripts/coverage_check.py course.json --sources inventory/sources.json
+py exam-study-guide-predictor/scripts/build_guide.py course.json --sources inventory/sources.json --out guide.html
+py exam-study-guide-predictor/scripts/build_anki.py course.json
+```
+
+The checks are structural. They cannot tell that a concept is missing from a slide you did not read closely.

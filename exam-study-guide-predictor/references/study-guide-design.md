@@ -4,13 +4,13 @@ The default HTML deliverable follows one proven design, taken from a guide stude
 
 ## 1. Section order
 
-Keep this order and drop sections that have no real content (list them under "Checked and skipped"):
+This section describes the hand-filled template; guides built by `build_guide.py` use its visual language with the order: brief, coverage dashboard, plan, lectures, figures, practice, easy-to-miss, vulnerabilities, mocks, mistakes, read later. Keep this order and drop sections that have no real content (list them under "Checked and skipped"):
 
 1. **Header** — course, exam, one-line "what will be asked, and how", every source used, what is out of scope, the colour legend.
 2. **Tonight's plan** — time blocks with tick boxes (§5).
 3. **Exam brief** — 2–4 stat tiles (marks and likely paper shape, past items per lecture, number of repeated questions), **how this professor writes questions** (stems, distractor habits, wording rules), and **where the past papers came from** (each paper's code, date, marks, layout, and key provenance: official key / graded copy / student answers).
 4. **Repeated questions** — ranked by **distinct exam sittings** (versions and copies count once), each as the answer phrased as a fact, how it was asked, and the source codes on their own line.
-5. **One section per lecture** — subsections per topic, each built around **slide cards** (§3) followed by must-know / professor's key / trap boxes, with low-yield detail collapsed.
+5. **One section per lecture** — subsections per topic, each built around **slide cards** (§3) followed by must-know / professor's key / trap boxes, with optional enrichment collapsed (required lecture content is never collapsed as optional).
 6. **Comparison tables** — side-by-side rows of exactly the features questions are built on.
 7. **Traps** — the swapped words and distractors, each with its fix.
 8. **Past-paper bank** — every in-scope past question, interactive, with the accepted answer and why.
@@ -26,7 +26,7 @@ Keep this order and drop sections that have no real content (list them under "Ch
 | `eosin` | rose-red | **repeated in past papers / HIGH prediction** | `b-hot`, `t-hot`, ×n counts |
 | `methylene` | blue | **must know** (core facts) | `b-must`, `t-must`, rapid-sheet headings |
 | `iodine` | amber | **trap / distractor** | `b-trap`, `t-trap`, ⚠ flags in answers |
-| `extra` | grey | **low yield** | collapsed `details.extra` |
+| `extra` | grey | **optional enrichment** (beyond the lectures) | collapsed `details.extra` |
 | dashed outline | — | **outside the slides** | `b-out`, `t-out`; never styled like course material |
 | `ok` / `bad` | green / red | quiz feedback only | right / wrong answers |
 
@@ -39,7 +39,7 @@ Rules:
 
 This is the guide's most valuable part. For each slide that matters, show the slide itself and then explain what it means for the exam.
 
-**Which slides get a card:** diagrams, labelled structures, life cycles, flow charts, tables, specimen photos, and any slide a past question was built on. Text-only bullet slides are usually summarised in a box instead of pictured. A lecture typically yields 10–25 cards.
+**Which slides get a card:** every slide with a figure, table, graph, scheme, instrument or gel, and any slide a past question used. A text slide may be explained in the topic instead, but its concepts must all be in the inventory.
 
 **Making the images:** `python scripts/slide_images.py "Lecture 1.pdf" --pages 2,4,7-10,30 --lecture 1 --out slides/` renders those pages as compressed JPEGs (about 1400 px wide, about 120 KB each) and writes an HTML stub per slide with the image embedded and a caption skeleton. `manifest.json` includes each slide's own text, so captions can quote its exact wording. Export PowerPoints to PDF first.
 
@@ -72,7 +72,7 @@ The engine shows correct / wrong / not tried out of the total, remembers answers
 
 - Build it from the **real current time** and the exam time; never a generic schedule.
 - Blocks of 20–55 minutes, each saying exactly what to do and linking to the sections; breaks every 60–90 minutes; a sleep block with the reason not to skip it; after waking, one timed practice block and a final light review.
-- Order: repeated questions first (cheap marks), then lectures by marks and weakness, then the bank by doing (not reading), then traps and retrying wrong answers.
+- Order: concepts never seen first, then essential diagrams, major confusions, written answers and retrieval (`study-planning-and-mocks.md` §3). Repeated past questions are practised inside that order, never instead of unseen material.
 - Add a fallback line ("if the exam is earlier than …, do only …").
 
 ## 6. Quality checks before delivering

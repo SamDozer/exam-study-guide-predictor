@@ -34,9 +34,9 @@ from reading_layer import MARKER as READING_MARKER, apply as reading_layer
 # Section id -> part. Any id not listed is treated as lecture content.
 # Edit these sets if a guide uses other section ids.
 PART_OF = {
-    "plan": {"plan", "brief", "cues", "blueprint", "purple", "links", "emphasis", "repeated", "scope", "exam"},
-    "review": {"compare", "traps", "manual", "errors", "audit"},
-    "practice": {"mock", "pred", "bank", "quiz", "drill", "last30", "skipped", "improve"},
+    "plan": {"plan", "brief", "dashboard", "cues", "blueprint", "purple", "links", "emphasis", "repeated", "scope", "exam"},
+    "review": {"visuals", "easy", "surprise", "compare", "traps", "manual", "errors", "audit"},
+    "practice": {"mock", "mistakes", "later", "pred", "bank", "quiz", "drill", "last30", "skipped", "improve"},
 }
 PART_INFO = {
     "plan": ("Plan &amp; Scope", "What to study, when, and what the exam looks like"),

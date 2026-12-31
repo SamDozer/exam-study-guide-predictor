@@ -4,7 +4,7 @@ Read before building the deliverable. Covers: which sections activate, color cod
 
 ## Section catalog — activation rules
 
-Build a section only if its trigger is met. Order sections by the mark distribution (highest-mark topics first within the guide), but keep the fixed scaffold below.
+For hand-built or Word deliverables. HTML guides come from `build_guide.py`. Sections below activate by trigger, but **lecture coverage never does**: every concept in the inventory is explained and tested whatever its priority. Keep lecture order inside the learning part; the priority badges, not the order, show what matters most.
 
 | Section | Activate when | Notes |
 |---|---|---|
@@ -33,7 +33,7 @@ Build a section only if its trigger is met. Order sections by the mark distribut
 | 11a. Final-Minute Sheet | User chose "rapid" or "both", or exam is close | The tightest layer: formulas, decisive rules/distinctions, top traps, answer templates, recognition cues. Introduces nothing new. |
 | 12. Checked and Skipped | Always | One line per section that did *not* activate and why ("Calculations — no quantitative content in L1–L6"), plus any source that couldn't be read. So the student knows nothing was skipped silently. |
 
-If a triggered section has no real content in the sources, omit it rather than padding — and list it under "Checked and Skipped."
+If an optional section has no real content in the sources, omit it rather than padding — and list it under "Checked and Skipped."
 
 ## Four revision layers
 
@@ -59,7 +59,7 @@ The guide is built as nested compressions; each later layer is derived from the 
 Never let these blur: a prediction must never look like a professor statement (red ≠ purple), a reported statement must never look like a recorded one (outline ≠ solid), and outside knowledge must never look like course material (dashed ≠ solid grey).
 - 🖍 **Marker** — inline tag on any term the professor styled on the slides (bold, underline, red/other colour, highlight). Shows *where* the emphasis came from; it is not itself a confidence level.
 
-**Strict-extract deliverable:** if the user chose "strict extract," output *only* Section 3 (Professor's Explicit Exam Statements) plus a one-line blueprint — no predictions, no synthesis, ultra-condensed. This mirrors the "extract only what the professor explicitly flagged" objective.
+**Strict-extract deliverable** (a list of statements, not a study guide: say that it covers no syllabus): if the user chose "strict extract," output *only* Section 3 (Professor's Explicit Exam Statements) plus a one-line blueprint — no predictions, no synthesis, ultra-condensed. This mirrors the "extract only what the professor explicitly flagged" objective.
 
 ## HTML template
 

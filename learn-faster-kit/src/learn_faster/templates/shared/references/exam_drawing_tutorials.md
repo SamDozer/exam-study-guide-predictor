@@ -1,8 +1,8 @@
-# Drawing tutorials (only when asked)
+# Drawing practice
 
-Build a drawing tutorial **only** when the student explicitly asks for help drawing a diagram ("teach me to draw Giardia", "help me with the drawings"), or when the exam is known to contain drawing questions. Never add one by default.
+Two levels. **Recall, always:** every independently drawable concept (pathway, scheme, curve, instrument, structure, gel, or a process taught as a sequence of pictures) has a `draw` item with the lecture figure, labels, checklist and common mistakes, whether or not a past paper ever asked for it. **Full studio, where it must be reproduced:** the step-by-step version below, for CRITICAL and MAJOR drawable concepts or on request. An explanation of a figure is not practice in drawing it.
 
-Start from `assets/drawing-studio.html` (works alone, or paste its style, section and script into a guide). The reference example is the parasitology practical guide in the repository (`docs/examples/parasitology-practical/`), which students rated excellent.
+Start the studio from `assets/drawing-studio.html`. The reference example is the parasitology practical guide in the repository (`docs/examples/parasitology-practical/`).
 
 ## What each diagram gets
 

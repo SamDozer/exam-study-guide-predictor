@@ -4,7 +4,7 @@ This is the intellectual core: how to reverse-engineer what the exam will ask an
 
 ## 0. Explicit-marker extraction pass (run first)
 
-Before weighting anything, scan transcripts and notes for statements where the professor *explicitly and unequivocally* flagged exam material. This pass produces **facts**, not inferences, and feeds the purple "Professor's Explicit Exam Statements" section.
+Before judging anything, scan transcripts and notes for statements where the professor *explicitly and unequivocally* flagged exam material. This pass produces **facts**, not inferences, and feeds the purple "Professor's Explicit Exam Statements" section.
 
 For each hit, capture: the verbatim statement (original Arabic *and* an English translation if spoken in Arabic), the exact topic/concept it points to, the source location (lecture, slide, transcript timestamp), the **date**, and the **doctor** who said it. Do not paraphrase away the professor's wording — the point is fidelity.
 
@@ -30,7 +30,7 @@ A topic can be both (professor flagged it *and* it's in past papers) — show th
 
 - **Cutoff** — where the material for this exam stops ("midterm up to lecture 5", "final = everything after the midterm" or "cumulative"). Ask if unknown; if the student doesn't know, say the guide assumes full coverage.
 - **Dropped** (محذوف / برا المنهج / مش مقرر / مش هسأل فيها / "not included") — remove completely. No predicted questions, no study-guide depth. List them once in the blueprint as "Dropped — skip" so the student can trust the guide.
-- **Read only** (اقروها بس / "just read it" / "for understanding only" / دي للفهم بس) — keep in the guide, but cap predictions at LOW and short-answer depth.
+- **Read only** (اقروها بس / "just read it" / "for understanding only" / دي للفهم بس) — keep the explanation and one retrieval item; record the statement as evidence.
 - Exclusions announced *later* override earlier material: a lecture taught in week 3 but dropped in week 8 is dropped.
 
 Announcements arrive through transcripts, class-group messages, and the student's own notes — scan them all for these cues (see the Arabic table in §4).
@@ -38,7 +38,7 @@ Announcements arrive through transcripts, class-group messages, and the student'
 **Doctors.** Many courses are split between two or three professors, each writing their own part of the paper. When that's the case:
 
 - Tag every lecture, source, and past-paper question with its doctor.
-- Do the whole analysis (signals, §1a scoring, question style in §3) **per doctor**. One doctor's habits say little about another's.
+- Do the whole analysis (evidence, importance, question style in §3) **per doctor**. One doctor's habits say little about another's.
 - Allocate depth and predicted questions by each doctor's share of the marks, not by page count.
 - Group the blueprint and the predicted questions by doctor in the output.
 
@@ -67,7 +67,7 @@ Professors mark what matters by *styling* it: **bold**, underline, red or other 
 - **A colour used consistently for one purpose** (e.g., every enzyme in red, every exception in orange) is a code: decode it and say so in the guide ("red on these slides = rate-limiting enzymes").
 - **Context matters.** Read the line around the hit: an emphasized number, exception, "not", or "only" is a classic trap/MCQ target.
 
-This is still an **inference**, not a purple fact — formatting says "important," not "on the exam." Feed every hit into §1 (signal #3) and the §1a *structural emphasis* axis, and mark emphasized terms in the guide with 🖍 so the student sees which points the professor styled.
+This is still an **inference**, not a purple fact — formatting says "important," not "on the exam." Attach every hit to its concept as `formatting` evidence (§1), and mark emphasized terms in the guide with 🖍 so the student sees which points the professor styled.
 
 ## 0c. Past-paper ledger (from photos, scans, or text)
 
@@ -85,71 +85,50 @@ Rules:
 - **Tag who wrote each answer** on the paper (see `reading-images.md` §5a): official key, graded correct, student's own (ungraded or marked wrong), or derived from the slides. Only official keys and graded-correct answers may be used as the answer key.
 - Count how often each topic and each stem type appears, per doctor. These counts are signal #1 below and the raw material for the style analysis in §3.
 
-## 1. Signal-weighting hierarchy
+## 1. What evidence is for
 
-Rank every candidate topic by the evidence behind it. Signals from strongest to weakest:
+Evidence decides depth, repetition and question style. It never decides whether a topic is studied. Attach it to concepts as `evidence: [{"kind": ..., "ref": ...}]`.
 
-1. **Past exam papers (strongest).** If a topic, question stem, or figure appeared in a previous paper, weight it heavily. Professors recycle and lightly rephrase. Note whether the item repeats across *multiple* past papers — a recurring past question is close to a guarantee. Track the exact phrasing; predict the rephrase. Read the ledger (§0c) three ways:
-   - **Recency.** The last 2–3 years count most; a paper from before a change of doctor or syllabus counts little or nothing for that part.
-   - **Recurrence.** Asked in most years → near-certain. Asked every year with the same stem → predict a stem change (§3b), not a copy.
-   - **Rotation.** Some doctors rotate topics: a topic asked in alternating years, or asked in earlier years but skipped last year, may be "due." Flag it as MEDIUM with "rotation" as the reason — never HIGH on rotation alone.
-2. **Official model answers.** Reveal the depth and wording that earn full marks. If a model answer is long/structured, the exam expects a long/structured answer.
-   **Professor's own booklet or book (المذكرة / كتاب الدكتور).** Same tier. In many Egyptian courses the exam is written from the doctor's own booklet, often word for word: its definitions, its lists, its diagrams. Where the booklet and the slides differ, follow the booklet's wording and numbering ("the 5 functions of X" in the booklet means the answer has exactly those 5). Run the §0b formatting pass on it too, and treat its end-of-chapter questions as strong candidates.
-3. **Repetition and formatting emphasis on the slides.** A concept restated on many slides, given its own summary/objectives slide, or styled differently from normal text (bold, underline, red/other colour, highlight — from the §0b pass). Count both repetitions and emphasis hits.
-4. **Professor verbal emphasis (transcripts / notes).** Explicit spoken exam cues — see the Arabic + English cue tables below. Treat "this is important for the exam" as a near-guarantee even if the topic looks minor on the slides.
-5. **Student-provided insider info.** "The Dr said the calculation is coming" — treat as high-value verbal emphasis. Always ask the student for this.
-6. **Content-based relevance score (works with zero past papers — see §1a).** Every concept's inherent examinability, scored on the rubric below. This is a full prediction engine, not a footnote — run it on *every* course, even ones with rich past papers, because it catches new material the professor added this year that no past paper could show.
-7. **Textbook prominence (weakest).** Only relevant if it aligns with a higher signal. Do not predict something *just* because a textbook stresses it — the professor may not.
+| Kind | Source | What it changes |
+|---|---|---|
+| `lecturer` | recorded or written statement; verbal emphasis in transcripts | raises the floor; quote it in purple |
+| `past_exam` | past papers, counted by distinct sitting | raises the floor; gives wording and depth |
+| `recalled_exam` | what earlier students remember came | like `past_exam`, but incomplete and possibly misworded |
+| `student_prediction` | "this might come" from students | revision order only; does not raise the floor |
+| `official_answer` | model answers, professor's booklet | the expected wording and numbering (booklet wins over slides) |
+| `formatting` | bold, colour, underline (§0b) | likely term or number to ask |
+| `student_report` | notes, group messages | weak until confirmed; never an answer key on its own |
 
-**Combining signals:** a topic backed by multiple independent signals (e.g., in a past paper AND verbally emphasized AND red on the slides) is the highest-priority prediction. Isolated single-signal topics are lower confidence. A topic can reach HIGH through §1a alone, without any past paper.
+**What students send is partial.** Recalled and predicted questions are a sample from memory. Count what is there; infer nothing from what is missing. Put the source on each question (`origin`) and on the concept (`evidence`), and keep "came before", "predicted by others" and "written from the lectures" visibly apart.
 
-## 1a. Content-based relevance scoring (no past papers required)
+Past papers: recent years count more; the same stem every year often returns with a changed stem; a topic skipped lately may be due. None of this can mark another topic as safe. "Never asked" is a description, not a prediction.
 
-Use this whenever past papers and/or model answers are missing, thin, or outdated (syllabus changed). Don't fall back to vague low-confidence guessing — score every concept explicitly so the student still gets a ranked, justified prediction.
+No past papers, recordings or hints: everything still works. Priorities come from §2, question shapes from §3a and §3b, mocks B and C carry the practice. Say that phrasing is templated.
 
-**Step 1 — extract candidate concepts.** Pull every named concept, process, structure, term, comparison, and formula from the sources into a flat list before scoring. Don't pre-filter by "feels important" — the scoring does that.
+## 1a. Importance, judged on separate axes
 
-**Step 2 — score each concept on five axes (0–2 each, 10 max):**
+For each concept record what you know, without merging it into one number: scientific importance, foundational importance, dependants (`prerequisites` links), lecturer emphasis, past-exam evidence, slides and depth spent, number of question formats it allows, marks it could carry, cost to learn. Student weakness is measured by the guide itself from their attempts.
 
-| Axis | 0 | 1 | 2 |
-|---|---|---|---|
-| **Testability** — can it become a clean, objectively gradable question? | Vague, purely descriptive | Can be asked, but the answer is fuzzy | Naturally a definition, mechanism, comparison, calculation, or labeling question |
-| **Structural emphasis** — does the material's own formatting flag it? (use the §0b report) | Plain body text, no visual weight | Bold only, or a normal bullet | Red/off-palette colour, underline or highlight; emphasized on 2+ slides; or restated on a "summary"/"objectives"/"learning outcomes" slide |
-| **Coverage depth** — how much space/time does it get? | One passing mention | A few lines or one slide | Its own slide(s)/section, a worked example, or multiple sub-points |
-| **Cross-source recurrence** — does it appear independently in more than one source type? | One place only | Two source types (e.g., slides + manual) | Three or more (slides + manual + textbook + transcript…) |
-| **Archetype fit** — does it match a question shape this discipline reliably uses (§3a)? | No common archetype | Loosely fits one | Cleanly fits one or more |
+## 1b. Marks and depth
 
-**Step 3 — map the total to a confidence tier** (content-only, before folding in papers/transcripts):
+Marks decide how long an answer is (about one markable point per mark) and the pace in the room (exam minutes ÷ total marks). They do not cap which topics get questions. Label every mark value `official`, `lecturer`, `inferred` or `practice`; only a real marking scheme is official.
 
-- **8–10 → HIGH.** Reachable without a past paper: a clean testable mechanism, styled by the professor, deeply covered, confirmed across sources, is a fair "expect this."
-- **5–7 → MEDIUM.** Solidly plausible, missing one or two axes.
-- **2–4 → LOW.** Present but weakly examinable or thinly covered.
-- **0–1 → drop.** Not worth a predicted question.
+## 2. Priority categories (with floors)
 
-When the §1a score and other §1 signals fire on the same concept, they compound — name the convergence in the justification (e.g., "9/10 relevance; red + underlined on slides 4 and 11; verbally flagged in lecture 3").
+| Priority | Requires |
+|---|---|
+| **CRITICAL** | deep understanding, independent recall, a written or drawn answer, repeated revision |
+| **MAJOR** | understanding, independent recall, at least one written or drawing exercise |
+| **FOUNDATIONAL COVERAGE** | exposure, basic understanding, keywords, at least one retrieval attempt |
 
-**Step 4 — check against the mark distribution.** A HIGH-scoring concept in a 2-mark section shouldn't spawn five predicted questions; one in the 25-mark section should. The relevance score decides *whether* to predict a question; the marks decide *how many* and *how deep*.
+`coverage_check.py` computes the floor:
+- CRITICAL: high scientific or foundational importance **and** (lecturer or past-exam evidence, or 4+ slides, or 3+ dependants); or such evidence on 4+ slides.
+- MAJOR: any one of high importance, lecturer or past-exam evidence, drawable, 3+ slides, 2+ dependants.
+- FOUNDATIONAL: everything else.
 
-## 1b. Marks drive everything
+So seven slides on an instrument nobody was ever asked about is at least MAJOR, and CRITICAL if it matters scientifically. Slide count shows teaching time; it is not an exam probability. You may raise a priority, never lower it.
 
-Marks decide how much to predict, how deep each answer goes, and how revision time is split.
-
-- **Find the marks.** From intake; if unknown, read them off past papers (marks are usually printed per question); if still unknown, say so and assume an even split across lectures, labelled as an assumption.
-- **Paper skeleton.** From the ledger, sketch the likely paper: questions, stems, and marks per question (e.g., "Q1 short notes 3×5 = 15, Q2 give reasons 4×2.5 = 10…"). Predictions fill the slots, per doctor.
-- **Coverage budget.** The predicted questions' marks should add up to roughly **1.5–2× each section's real marks**: enough that the real questions are very likely covered, few enough that the list still prioritizes. A 30-mark section gets about 45–60 marks of predicted questions, ranked by confidence — not 200.
-- **Answer depth = marks.** About one markable point per mark. A 2-mark "give reason" is two precise lines; a 10-mark "write short notes on two of the following" is about five points each. Never write a textbook paragraph for a 2-mark question.
-- **Time per mark.** Exam minutes ÷ total marks gives the in-exam pace (e.g., 120 min / 60 marks = 2 min per mark). Use it in the exam-room plan (`solving-layer.md` §16).
-- **Revision time.** Split study time by marks × confidence, adjusted for the student's weakness on each topic — never evenly (`solving-layer.md` §15).
-
-## 2. Confidence tagging
-
-Every predicted question carries a tag with a one-line justification naming the signals:
-
-- 🔴 **HIGH** — appeared in past exam(s), or explicitly flagged by the professor as exam material, or multiple strong signals converge, **or scored 8–10 on the §1a rubric**. Phrase these as "expect this."
-- 🟡 **MEDIUM** — repeated or colour/underline-emphasized on slides, or a single verbal emphasis, but not confirmed by a past paper; **or scored 5–7 on §1a**. "Likely."
-- 🟢 **LOW** — plausible from the syllabus/marks but weak signal, **or scored 2–4 on §1a**. "Possible; cover if time allows."
-
-Never inflate confidence. A student allocating scarce revision time is relying on this being honest. A past paper is the *easiest* route to HIGH, not the only one — don't cap a well-scored §1a topic at MEDIUM just because no past paper confirms it; give the rubric score as the justification.
+Confidence words for a predicted question (likely / possible) are allowed with the evidence named. No percentages.
 
 ## 3. Reverse-engineering the professor's question style
 
@@ -181,7 +160,7 @@ When there's no past-paper style to reverse-engineer, use the question shapes th
 | An emphasized number, "not", "only", "except" (often red/underlined) | True/false or MCQ trap built on that exact detail |
 | A slide titled "Objectives" / "Learning outcomes" | Treat each outcome as a near-literal draft question — professors often write these as the skeleton they examine from |
 
-If a concept fits no archetype, it's usually lower priority even if it scores well elsewhere — note that rather than forcing an artificial question.
+A concept that fits no archetype still needs a retrieval item: ask for its definition or what it connects to.
 
 ## 3b. Egyptian university exam conventions
 
@@ -222,9 +201,9 @@ Transcripts are often spoken Arabic with English technical terms mixed in. Read 
 | احفظوا / دي محفوظة | memorize this | must-memorize |
 | ده أساسي / دي نقطة أساسية | this is fundamental / key point | MEDIUM/HIGH |
 | النقطة دي مهمة | this point is important | MEDIUM |
-| اللي فات ده مش مهم / سيبوا ده | skip this / not important | de-prioritize |
+| اللي فات ده مش مهم / سيبوا ده | skip this / not important | less repetition, still covered |
 | محذوف / برا المنهج / مش مقرر / مش هسأل فيها / مش هتيجي | dropped / outside the syllabus / not on the exam | **exclude** — scope ledger (§0a) |
-| اقروها بس / دي للفهم بس / مش للحفظ | just read it / for understanding only | read-only: LOW at most (§0a) |
+| اقروها بس / دي للفهم بس / مش للحفظ | just read it / for understanding only | read-only: short answer depth, still covered (§0a) |
 | الامتحان لحد المحاضرة دي / لحد هنا | the exam goes up to here | scope cutoff (§0a) |
 | حطوا عليها نجمة / علّموا عليها / حطوا خط تحتها | put a star on it / mark it / underline it | HIGH signal (also check the student's copy for the star) |
 | دي جت السنة اللي فاتت / دي بتيجي كل سنة | this came last year / this comes every year | HIGH — cross-check against the ledger (§0c) |

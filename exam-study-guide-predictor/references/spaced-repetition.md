@@ -18,18 +18,16 @@ A–C can be combined with D. In a claude.ai chat, only A (and the D hand-off fi
 
 ## 2. Building the cards (all paths)
 
-Build from the analysis, never from outside material:
+Build from the **whole concept inventory** (`python scripts/build_anki.py course.json`), never only from past questions or predictions. The script fails if any concept has no card.
 
-- **What becomes a card, in order:** purple statements' content → HIGH predictions → MEDIUM predictions → must-memorize items (🖍-marked terms, definitions, numbers, confused pairs from Exam Traps). LOW predictions only if the student asks.
-- **One fact per card.** If the answer contains "and", split it. A 5-mark "Write short notes on X" becomes several small cards (definition, key feature, function, example), not one essay card.
-- **Front in exam wording.** Phrase the front the way the doctor asks: "Give reason: …", "Define …", "Compare X and Y in [one point]", "✓/✗: [statement]". Then the card trains recall *and* recognition of the stem.
-- **Short back.** The answer the marks require, in the professor's terms, plus a source tag on its own line (`L3 s12`, `Booklet p45`, `Final 2023 Q2`). No paragraphs.
-- **Lists.** Short lists (≤ 4 items, e.g. "the 4 phases of X") can be one card with a numbered back; longer lists become one card per item ("Phase 3 of X?"), so a single forgotten item doesn't fail the whole card.
-- **Diagrams and spots.** If the exam has image questions and the student supplied images, front = the image (or "Label the structure at arrow B on [diagram]"), back = the label and its distinguishing feature.
-- **Tags** (lowercase, comma-separated): course, doctor, lecture, confidence, and `purple` where it applies — e.g. `biochem,dr-ahmed,l3,high,purple`. They let the student study one doctor's part or only the HIGH cards first.
-- **Deck name:** `Exams::<Course>::<Doctor>` (or `Exams::<Course>` for a single doctor).
-- **How many.** Cap by the days left: about `days_left × 25` new cards at most, filled in priority order. Too many new cards a few days before an exam won't get reviewed — fewer, high-yield cards beat a huge deck.
-- **Preview first.** Show the student 5 representative cards and the total count per deck and confidence before producing or pushing anything.
+- **Every concept gets a card**, whatever its priority. Priority sets review order, not inclusion.
+- **Mix the kinds:** definition, mechanism, give reason, compare, example, reverse, common misconception, visual identification, draw from memory, calculation, application, exception, linking two concepts.
+- **One idea per card.** Do not make many cards for one fact while another concept has none.
+- **Long essays:** one full reconstruction card, one for the headings, one per key mechanism, one per example. The student must finally write the whole essay unprompted.
+- **Front in exam wording; short back** with the source slide.
+- **Load:** if there are more new cards than days allow, order them (never-seen concepts first) and say how many will not be reached. Do not drop them silently.
+- Anki is for retrieval, not for learning the topic the first time.
+- Report cards **and unique concepts covered**. Show 5 sample cards before pushing.
 
 ## 3. Path A — CSV
 
