@@ -20,6 +20,8 @@ from pathlib import Path
 PRIORITIES = ["FOUNDATIONAL", "MAJOR", "CRITICAL"]
 RECOGNITION = {"mcq", "tf"}
 PRODUCTION = {"written", "drawn"}
+# a real paper, or what earlier students remember of one
+HISTORY = {"past_exam", "recalled_exam"}
 LEVELS = ("overview", "intuitive", "scientific", "exam")
 
 
@@ -42,7 +44,7 @@ def priority_floor(concept: dict, course: dict) -> str:
     high = dims.get("scientific") == "high" or dims.get("foundational") == "high"
     dependents = sum(concept["id"] in c.get("prerequisites", []) for c in course.get("concepts", []))
     evidence = concept.get("evidence", [])
-    strong = any(e.get("kind") in ("lecturer", "past_exam") for e in evidence)
+    strong = any(e.get("kind") in HISTORY | {"lecturer"} for e in evidence)
     drawable = bool(concept.get("diagram"))
     if (high and (strong or n_slides >= 4 or dependents >= 3)) or (strong and n_slides >= 4):
         return "CRITICAL"
@@ -170,6 +172,8 @@ def check(course: dict, sources: dict, base: Path = Path(".")) -> tuple[list, li
             if p not in concept_ids:
                 err("bad-prerequisite", f"{cid} needs unknown concept {p}")
         mine = items_for[cid]
+        if any(i.get("origin") in HISTORY for i in mine) and not any(e.get("kind") in HISTORY for e in c.get("evidence", [])):
+            err("history-not-recorded", f"{cid} has a question that came before but no past_exam/recalled_exam evidence")
         stages = {stage_of(i) for i in mine}
         priority = effective_priority(c, course)
         if c.get("priority") in PRIORITIES and c["priority"] != priority:
@@ -210,7 +214,7 @@ def check(course: dict, sources: dict, base: Path = Path(".")) -> tuple[list, li
         if q and n > 1:
             warn("duplicate-question", f"'{q[:60]}' appears {n} times")
 
-    history = {c["id"] for c in concepts if any(e.get("kind") == "past_exam" for e in c.get("evidence", []))}
+    history = {c["id"] for c in concepts if any(e.get("kind") in HISTORY for e in c.get("evidence", []))}
     stats = {
         "slides_total": len(source_slides), "slides_inspected": inspected, "slides_manual_review": manual,
         "concepts": len(concepts),

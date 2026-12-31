@@ -93,9 +93,13 @@ Evidence decides depth, repetition and question style. It never decides whether 
 |---|---|---|
 | `lecturer` | recorded or written statement; verbal emphasis in transcripts | raises the floor; quote it in purple |
 | `past_exam` | past papers, counted by distinct sitting | raises the floor; gives wording and depth |
+| `recalled_exam` | what earlier students remember came | like `past_exam`, but incomplete and possibly misworded |
+| `student_prediction` | "this might come" from students | revision order only; does not raise the floor |
 | `official_answer` | model answers, professor's booklet | the expected wording and numbering (booklet wins over slides) |
 | `formatting` | bold, colour, underline (§0b) | likely term or number to ask |
 | `student_report` | notes, group messages | weak until confirmed; never an answer key on its own |
+
+**What students send is partial.** Recalled and predicted questions are a sample from memory. Count what is there; infer nothing from what is missing. Put the source on each question (`origin`) and on the concept (`evidence`), and keep "came before", "predicted by others" and "written from the lectures" visibly apart.
 
 Past papers: recent years count more; the same stem every year often returns with a changed stem; a topic skipped lately may be due. None of this can mark another topic as safe. "Never asked" is a description, not a prediction.
 

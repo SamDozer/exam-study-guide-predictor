@@ -61,6 +61,8 @@ def concept_block(c: dict, course: dict) -> str:
            f'{paras(c.get("definition"))}<p><b>Keywords:</b> {e("; ".join(c.get("keywords", [])))}</p>')
     if evidence:
         out += f'<p class="lede">Exam evidence: {e(evidence)}</p>'
+    else:
+        out += '<p class="lede">No past question in what was sent. It can still come.</p>'
     if c.get("conflict"):
         k = c["conflict"]
         out += (f'<div class="box b-trap"><h4>Source conflict</h4><p><b>The lecture says:</b> {e(k.get("lecture"))}</p>'
@@ -122,7 +124,9 @@ def build(course: dict, sources: dict, base: Path, draft: bool = False) -> str:
                      f'<span class="tag t-key">{e(x.get("source"))} · {e(x.get("date"))} · {e(x.get("status"))}</span></div>'
                      for x in course.get("purple", []))
     sec.append(section("brief", "Exam brief", f"<ul>{brief or '<li>No confirmed format was supplied.</li>'}</ul>" + quotes +
-                       "<p class='lede'>The newest statement wins. Everything in the lectures can be asked.</p>"))
+                       "<p class='lede'>The newest statement wins. Everything in the lectures can be asked.</p>"
+                       "<p class='lede'><b>Past and predicted questions are only a sample</b>: what people remembered and passed on. "
+                       "A topic with none can still come this year.</p>"))
     filters = "".join(f'<button class="btn" type="button" data-filter="{k}">{k}</button>' for k in
                       ["never_studied", "never_tested", "never_written", "never_drawn", "wrong", "high_low",
                        "quiet_important", "unasked", "unresolved"])

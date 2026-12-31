@@ -62,7 +62,12 @@
   }
 
   const table = (state, course) => course.concepts.map(c => Object.assign({ c }, mastery(state, course, c.id)));
-  const lowHistory = c => !(c.evidence || []).some(e => e.kind === "past_exam");
+  const HISTORY = ["past_exam", "recalled_exam"];
+  const lowHistory = c => !(c.evidence || []).some(e => HISTORY.includes(e.kind));
+  /* where a question came from: what people remember is a sample of past exams, never the whole exam */
+  const ORIGINS = { past_exam: "Came in a past paper", recalled_exam: "Came before (from memory)",
+                    student_prediction: "Predicted by others", lecture: "From your lectures" };
+  const originOf = item => ORIGINS[item.origin] ? item.origin : "lecture";
   const weak = m => m.wrong || m.unsure || !m.recalled || (m.drawable && !m.drawn);
 
   const FILTERS = {
@@ -72,8 +77,8 @@
     never_drawn: ["Never drawn", m => m.drawable && !m.drawn],
     wrong: ["Answered incorrectly", m => m.wrong],
     high_low: ["High importance, low mastery", m => RANK[m.c.priority] > 0 && weak(m)],
-    quiet_important: ["Rarely examined, important", m => lowHistory(m.c) && RANK[m.c.priority] > 0],
-    unasked: ["Never asked before", m => lowHistory(m.c)],
+    quiet_important: ["Important, no past question sent", m => lowHistory(m.c) && RANK[m.c.priority] > 0],
+    unasked: ["No past question sent (can still come)", m => lowHistory(m.c)],
     unresolved: ["Unresolved source", m => m.c.verification === "unverified" || m.c.verification === "conflict"]
   };
   const filter = (state, course, key) => table(state, course).filter(FILTERS[key][1]).map(m => m.c.id);
@@ -182,7 +187,8 @@
     };
     const has = (i, f) => i.concepts.some(c => byId[c] && f(byId[c]));
     const hard = i => ({ drawn: 3, written: 2, recall: 1, recognition: 0 })[stageOf(i)];
-    const A = take(pool.filter(i => has(i, c => !lowHistory(c))), n);
+    const A = take(pool.filter(i => has(i, c => !lowHistory(c)))
+      .sort((a, b) => HISTORY.includes(b.origin) - HISTORY.includes(a.origin)), n);
     const perTopic = {};
     pool.forEach(i => { const c = byId[i.concepts[0]]; if (c) (perTopic[c.topic] = perTopic[c.topic] || []).push(i); });
     const spread = [];
@@ -220,7 +226,7 @@
     return out;
   }
 
-  const api = { blank, stageOf, markSeen, record, mastery, table, metrics, FILTERS, filter, retestQueue, pace,
+  const api = { blank, ORIGINS, originOf, stageOf, markSeen, record, mastery, table, metrics, FILTERS, filter, retestQueue, pace,
                 tasks, plan, mocks, currentFormat, exportState, importState, ERRORS, DELAY, FRESH };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Study = api;

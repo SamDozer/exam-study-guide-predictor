@@ -26,7 +26,7 @@ Ask what a fair examiner could ask from each slide separately. An instrument sli
     "conflict": {"lecture": "", "write": "", "accurate": "", "ref": ""}}],
  "items": [{"id": "cd-q1", "concepts": ["cd-principle"], "kind": "define", "production": "recall",
     "q": "", "a": "", "options": [], "keywords": [], "minimum": "", "full": "", "losses": "",
-    "alternatives": "", "criteria": "", "marks": 0, "marks_source": "practice", "diagram": "", "anki": true}],
+    "alternatives": "", "criteria": "", "origin": "lecture", "marks": 0, "marks_source": "practice", "diagram": "", "anki": true}],
  "diagrams": [{"id": "d-cd", "title": "", "concepts": [], "slides": [], "image": "inventory/slides/L5-S16.png",
     "svg": "", "labels": [], "features": [], "checklist": [], "mistakes": []}],
  "purple": [{"quote": "", "translation": "", "source": "", "date": "", "status": "recorded"}],
@@ -35,7 +35,7 @@ Ask what a fair examiner could ask from each slide separately. An instrument sli
 }
 ```
 
-`kind`: define, mechanism, give_reason, compare, example, reverse, misconception, visual, draw, label, calculate, apply, exception, connect, essay, tf, mcq. `production`: recognition, recall, written, drawn. A student's own note is `answer_source: "student"` and needs `verified: true` after checking it against the lectures.
+`kind`: define, mechanism, give_reason, compare, example, reverse, misconception, visual, draw, label, calculate, apply, exception, connect, essay, tf, mcq. `production`: recognition, recall, written, drawn. `origin`: past_exam, recalled_exam, student_prediction, lecture (default); evidence kinds: lecturer, past_exam, recalled_exam, official_answer, formatting, student_prediction, student_report. A student's own note is `answer_source: "student"` and needs `verified: true` after checking it against the lectures.
 
 A topic may also carry `cards` (`[{slide, image, angle, labels}]`, the slide cards), `compare` (`{head, rows}`) and `traps` (list). Every slide that is not `admin` or `duplicate`, including `supporting` ones, must be cited by a concept.
 

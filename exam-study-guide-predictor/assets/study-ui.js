@@ -34,6 +34,8 @@
     const head = h("div", "qhead");
     head.appendChild(h("span", "tag t-must", item.kind.replace("_", " ")));
     if (item.marks) head.appendChild(h("span", "tag t-extra", item.marks + " marks · " + item.marks_source));
+    const from = S.originOf(item);
+    head.appendChild(h("span", "tag " + (from === "lecture" ? "t-out" : from === "student_prediction" ? "t-extra" : "t-hot"), S.ORIGINS[from]));
     box.appendChild(head);
     box.appendChild(h("div", "qtext", item.q));
     let typed = null, picked = null;
@@ -104,7 +106,7 @@
     ["Written answers", m => `${m.written.done} of ${m.written.of} written independently`, "never_written"],
     ["Diagrams", m => `${m.diagram.identified} identified · ${m.diagram.done} of ${m.diagram.of} drawable concepts reproduced`, "never_drawn"],
     ["Weak spots", m => `${m.weaknesses} wrong or unsure on last try`, "wrong"],
-    ["Past-exam evidence", m => `${m.history.with} concepts with it · ${m.history.without} without`, "unasked"]
+    ["Past questions", m => `${m.history.with} concepts have one among those you sent · ${m.history.without} have none and can still come`, "unasked"]
   ];
   let active = null;
   function refresh() {

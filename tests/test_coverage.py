@@ -271,3 +271,18 @@ def test_guide_keeps_slide_cards_tables_quotes_and_hides_figures(fx, tmp_path):
     html = build(course, sources, tmp_path)
     for part in ("Exam angle here", "<th>A</th>", "swap trap", "quoted words", "data-peek=\"cloning-scheme\"", 'id="lb"'):
         assert part in html, part
+
+
+def test_sent_questions_are_a_sample_and_are_labelled(fx, tmp_path):
+    course, sources = fx
+    course["items"][2].update(origin="recalled_exam", production="written")
+    assert "history-not-recorded" in codes(course, sources)
+    course["concepts"][2]["evidence"] = [{"kind": "recalled_exam", "ref": "from last year"}]
+    errors, _, stats = check(course, sources)
+    assert errors == [] and stats["with_history"] == 1
+    # a classmate's guess changes nothing about the floor; the untouched topics keep theirs
+    guess = dict(course["concepts"][1], evidence=[{"kind": "student_prediction", "ref": "chat"}])
+    assert priority_floor(guess, course) == priority_floor(course["concepts"][1], course)
+    html = build(course, sources, tmp_path)
+    assert "only a sample" in html and "No past question in what was sent. It can still come." in html
+    assert "Came before (from memory)" in html and "From your lectures" in html

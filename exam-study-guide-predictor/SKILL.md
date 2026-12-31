@@ -24,13 +24,14 @@ The skill is three systems working on one inventory: learning (understand the wh
 ## Rules that override everything else
 
 1. **Inventory first.** Every page and slide is listed, rendered and looked at before any explanation, priority, card or schedule is written. Unreadable means flagged, never dropped.
-2. **Concepts, not slides.** A slide is covered only when each thing it could be asked about is a concept of its own.
-3. **No zero coverage.** Every concept gets a definition, keywords, a source reference and at least one retrieval item. Only the professor removing something from scope (محذوف / برا المنهج) takes it out, and it is then listed as dropped.
-4. **Teach before testing.** The explanations must be enough to learn the course without opening the question bank.
-5. **Priorities have a floor.** CRITICAL, MAJOR, FOUNDATIONAL COVERAGE. Past papers raise a priority; nothing lowers it below what the lectures justify. Never "skip", "read once", "low yield, ignore", or an invented probability.
-6. **Recognition is not mastery.** MCQ and true/false alone never count as knowing something. Written and drawn production are tracked separately.
-7. **Never claim what was not checked.** No "full coverage" unless `coverage_check.py` passes and the independent audit was done. Say which sources were not inspected (audio, unreadable slides).
-8. **Fact, inference, outside knowledge stay visibly separate**, and lecture errors are shown as *lecture says / write in the exam / accurate science*, never silently replaced.
+2. **Sent questions are only a sample.** Past or "might come" questions passed on by students are what some people remember: never the whole exam, never the whole prediction. Record each with its `origin` (`past_exam`, `recalled_exam`, `student_prediction`; your own are `lecture`) so the student can tell them apart. Write "no past question in what you sent", never "never asked", and never drop or demote material for lacking one.
+3. **Concepts, not slides.** A slide is covered only when each thing it could be asked about is a concept of its own.
+4. **No zero coverage.** Every concept gets a definition, keywords, a source reference and at least one retrieval item. Only the professor removing something from scope (محذوف / برا المنهج) takes it out, and it is then listed as dropped.
+5. **Teach before testing.** The explanations must be enough to learn the course without opening the question bank.
+6. **Priorities have a floor.** CRITICAL, MAJOR, FOUNDATIONAL COVERAGE. Past papers raise a priority; nothing lowers it below what the lectures justify. Never "skip", "read once", "low yield, ignore", or an invented probability.
+7. **Recognition is not mastery.** MCQ and true/false alone never count as knowing something. Written and drawn production are tracked separately.
+8. **Never claim what was not checked.** No "full coverage" unless `coverage_check.py` passes and the independent audit was done. Say which sources were not inspected (audio, unreadable slides).
+9. **Fact, inference, outside knowledge stay visibly separate**, and lecture errors are shown as *lecture says / write in the exam / accurate science*, never silently replaced.
 
 ## Workflow
 
